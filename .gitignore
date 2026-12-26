@@ -1,0 +1,5 @@
+bin/
+obj/
+dist/
+tools/innosetup/
+.vs/

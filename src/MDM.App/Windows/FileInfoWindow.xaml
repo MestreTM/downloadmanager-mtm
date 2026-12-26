@@ -1,0 +1,47 @@
+<Window x:Class="Mdm.App.Windows.FileInfoWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Style="{StaticResource Dialog}" WindowStartupLocation="CenterScreen" Title="Informações do arquivo" Width="640" SizeToContent="Height" ResizeMode="NoResize">
+  <StackPanel>
+    <Grid Margin="18,16,18,14">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="118"/></Grid.ColumnDefinitions>
+      <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+      <TextBlock Text="Endereço" Style="{StaticResource Label}"/>
+      <TextBox x:Name="UrlBox" Grid.Column="1" IsReadOnly="True" Background="{DynamicResource Soft}" Margin="0,0,0,8"/>
+      <TextBlock Text="Categoria" Grid.Row="1" Style="{StaticResource Label}"/>
+      <ComboBox x:Name="CategoryBox" Grid.Row="1" Grid.Column="1" DisplayMemberPath="Name" SelectionChanged="OnCategory" Margin="0,0,0,8" AutomationProperties.Name="Categoria"/>
+      <TextBlock Text="Salvar como" Grid.Row="2" Style="{StaticResource Label}"/>
+      <DockPanel Grid.Row="2" Grid.Column="1">
+        <Button DockPanel.Dock="Right" Content="..." Padding="10,4" Margin="6,0,0,0" Click="OnBrowse" ToolTip="Escolher pasta e nome" AutomationProperties.Name="Escolher pasta e nome"/>
+        <TextBox x:Name="PathBox" TextChanged="OnPathChanged" AutomationProperties.Name="Salvar como"/>
+      </DockPanel>
+      <CheckBox x:Name="Remember" Grid.Row="3" Grid.Column="1" Content="Usar sempre esta pasta para a categoria"/>
+      <TextBlock x:Name="QualityLabel" Text="Qualidade" Grid.Row="4" Style="{StaticResource Label}" Visibility="Collapsed"/>
+      <ComboBox x:Name="QualityBox" SelectionChanged="OnQuality" Grid.Row="4" Grid.Column="1" DisplayMemberPath="Label" Visibility="Collapsed" Margin="0,3,0,8" AutomationProperties.Name="Qualidade"/>
+      <TextBlock Text="Descrição" Grid.Row="5" Style="{StaticResource Label}"/>
+      <TextBox x:Name="DescriptionBox" Grid.Row="5" Grid.Column="1" AutomationProperties.Name="Descrição"/>
+      <StackPanel x:Name="LoginPanel" Grid.Row="6" Grid.Column="1" Visibility="Collapsed" Margin="0,10,0,0">
+        <TextBlock Text="Este site exige login" FontWeight="SemiBold" Margin="0,0,0,6"/>
+        <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+          <TextBlock Text="Usuário" Margin="0,0,0,3"/><TextBlock Text="Senha" Grid.Column="2" Margin="0,0,0,3"/>
+          <TextBox x:Name="UserBox" Grid.Row="1" ToolTip="Usuário" AutomationProperties.Name="Usuário"/>
+          <PasswordBox x:Name="PassBox" Grid.Row="1" Grid.Column="2" ToolTip="Senha" AutomationProperties.Name="Senha"/>
+          <Button Grid.Row="1" Grid.Column="3" Content="Entrar" Margin="8,0,0,0" Click="OnLogin"/>
+        </Grid>
+        <CheckBox x:Name="SaveLogin" Content="Salvar em Contas para este site" IsChecked="True"/>
+      </StackPanel>
+      <StackPanel Grid.Column="2" Grid.RowSpan="6" Margin="14,0,0,0" HorizontalAlignment="Center">
+        <Image x:Name="Icon32" Width="40" Height="40" Margin="0,4,0,8"/>
+        <TextBlock x:Name="SizeText" FontWeight="SemiBold" FontSize="14" TextAlignment="Center"/>
+        <TextBlock x:Name="ResumeText" Style="{StaticResource Hint}" TextAlignment="Center" Margin="0,4,0,0"/>
+      </StackPanel>
+    </Grid>
+    <Border x:Name="WarnBox" Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource WarnLine}" BorderThickness="0,1" Padding="18,8" Visibility="Collapsed">
+      <TextBlock x:Name="WarnText" Foreground="{DynamicResource Warn}" TextWrapping="Wrap"/>
+    </Border>
+    <Border Style="{StaticResource Footer}"><DockPanel LastChildFill="False">
+      <Button Content="Baixar depois" DockPanel.Dock="Left" Click="OnLater" ToolTip="Coloca na fila escolhida, sem começar agora"/>
+      <ComboBox x:Name="QueueBox" DockPanel.Dock="Left" Width="150" Margin="8,0,0,0" DisplayMemberPath="Name" AutomationProperties.Name="Fila"/>
+      <Button Content="Cancelar" IsCancel="True" DockPanel.Dock="Right" MinWidth="90" Click="OnCancel"/>
+      <Button Content="Iniciar download" IsDefault="True" Style="{StaticResource Primary}" DockPanel.Dock="Right" Margin="0,0,8,0" Click="OnStart"/>
+    </DockPanel></Border>
+  </StackPanel>
+</Window>

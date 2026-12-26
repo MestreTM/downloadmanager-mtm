@@ -1,0 +1,7 @@
+<Project>
+  <!-- O SDK do WPF retira estes dois dos usings implícitos. -->
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+  </ItemGroup>
+</Project>

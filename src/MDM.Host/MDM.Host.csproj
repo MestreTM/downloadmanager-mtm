@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Mdm.Host</RootNamespace>
+    <!-- Mesmo framework do aplicativo: os dois são publicados na mesma pasta. -->
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>..\MDM.App\Assets\mdm.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MDM.Core\MDM.Core.csproj" />
+  </ItemGroup>
+</Project>

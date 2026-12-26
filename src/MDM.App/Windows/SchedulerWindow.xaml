@@ -1,0 +1,53 @@
+<Window x:Class="Mdm.App.Windows.SchedulerWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Style="{StaticResource Dialog}" WindowStartupLocation="CenterScreen" Title="Agendador e filas" Width="780" Height="560" MinWidth="700" MinHeight="500" ShowInTaskbar="False">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Style="{StaticResource Footer}"><DockPanel LastChildFill="False">
+      <Button x:Name="RunButton" Content="Iniciar fila agora" Click="OnRun"/>
+      <Button Content="Cancelar" IsCancel="True" DockPanel.Dock="Right" MinWidth="90"/>
+      <Button Content="Salvar" IsDefault="True" DockPanel.Dock="Right" MinWidth="90" Margin="0,0,8,0" Style="{StaticResource Primary}" Click="OnSave"/>
+    </DockPanel></Border>
+    <DockPanel DockPanel.Dock="Left" Width="190" Margin="12,12,0,12">
+      <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+        <Button x:Name="DeleteQueue" DockPanel.Dock="Right" Content="Excluir" Padding="10,5" Margin="8,0,0,0" Click="OnDelete"/>
+        <Button Content="Nova fila" Padding="10,5" Click="OnNew"/>
+      </DockPanel>
+      <ListBox x:Name="QueueList" DisplayMemberPath="Name" SelectionChanged="OnQueue" BorderBrush="{DynamicResource Line}" AutomationProperties.Name="Filas"/>
+    </DockPanel>
+    <TabControl Margin="12">
+      <TabItem Header="Horário">
+        <StackPanel Margin="14,12">
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+            <TextBlock Text="Nome da fila" Style="{StaticResource Label}"/><TextBox x:Name="NameBox" Width="220" AutomationProperties.Name="Nome da fila"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+            <TextBlock Text="Baixar ao mesmo tempo" Style="{StaticResource Label}"/><ComboBox x:Name="ConcurrentBox" Width="70" AutomationProperties.Name="Downloads ao mesmo tempo"/><TextBlock Text="arquivos" VerticalAlignment="Center" Margin="8,0"/>
+          </StackPanel>
+          <CheckBox x:Name="ScheduleBox" Content="Iniciar esta fila automaticamente" FontWeight="SemiBold"/>
+          <StackPanel Margin="22,0,0,0" IsEnabled="{Binding IsChecked, ElementName=ScheduleBox}">
+            <StackPanel Orientation="Horizontal" Margin="0,4"><TextBlock Text="Começar às" VerticalAlignment="Center" Width="100"/><TextBox x:Name="StartBox" Width="70" ToolTip="Formato 24 horas: 23:00" AutomationProperties.Name="Começar às"/></StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,4"><CheckBox x:Name="StopBox" Content="Parar às" Width="100" Margin="0"/><TextBox x:Name="StopTime" Width="70" IsEnabled="{Binding IsChecked, ElementName=StopBox}" AutomationProperties.Name="Parar às"/></StackPanel>
+            <TextBlock Text="Nos dias" Margin="0,8,0,2"/>
+            <WrapPanel x:Name="DaysPanel"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+            <TextBlock Text="Quando a fila terminar" Style="{StaticResource Label}"/>
+            <ComboBox x:Name="EndBox" Width="220" AutomationProperties.Name="Quando a fila terminar">
+              <ComboBoxItem Content="Não fazer nada"/><ComboBoxItem Content="Fechar o MDM"/><ComboBoxItem Content="Suspender o computador"/><ComboBoxItem Content="Hibernar o computador"/><ComboBoxItem Content="Desligar o computador"/>
+            </ComboBox>
+          </StackPanel>
+          <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,0" Text="O computador precisa estar ligado e o MDM aberto (pode ser só o ícone perto do relógio)."/>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="Arquivos na fila">
+        <DockPanel Margin="10">
+          <StackPanel DockPanel.Dock="Right" Margin="8,0,0,0" Width="100">
+            <Button Content="Subir" Click="OnUp"/><Button Content="Descer" Margin="0,8,0,0" Click="OnDown"/><Button Content="Tirar da fila" Padding="6,5" Margin="0,8,0,0" Click="OnTake"/>
+          </StackPanel>
+          <Grid>
+            <ListBox x:Name="FileList" SelectionMode="Single" DisplayMemberPath="FileName" BorderBrush="{DynamicResource Line}" AutomationProperties.Name="Arquivos na fila"/>
+            <TextBlock x:Name="NoFiles" Text="Fila vazia. Use &quot;Baixar depois&quot; ao adicionar um link." Style="{StaticResource Hint}" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+          </Grid>
+        </DockPanel>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

@@ -1,0 +1,28 @@
+<Window x:Class="Mdm.App.Windows.AccountsWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Style="{StaticResource Dialog}" WindowStartupLocation="CenterScreen" Title="Contas de sites" Width="800" Height="470" MinWidth="640" MinHeight="380" ShowInTaskbar="False">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Style="{StaticResource Footer}"><Button Content="Fechar" IsCancel="True" HorizontalAlignment="Right" MinWidth="90"/></Border>
+    <StackPanel DockPanel.Dock="Top" Margin="16,14,16,10">
+      <TextBlock Text="Entre nas suas contas para baixar arquivos que exigem login" Style="{StaticResource H}"/>
+      <TextBlock Style="{StaticResource Hint}" Text="As senhas e sessões ficam criptografadas neste computador (DPAPI do Windows) e só são enviadas ao próprio site."/>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Right" Width="190" Margin="8,0,16,12">
+      <Button Content="Entrar pelo site..." Style="{StaticResource Primary}" Click="OnBrowser" ToolTip="Abre a página do site para você fazer login normalmente"/>
+      <Button Content="Usuário e senha..." Margin="0,8,0,0" Click="OnPassword" ToolTip="Para sites com janela de senha (HTTP) e servidores FTP"/>
+      <Separator Margin="0,12"/>
+      <Button x:Name="EditButton" Content="Editar..." Click="OnEdit"/>
+      <Button x:Name="ToggleButton" Content="Desativar" Margin="0,8,0,0" Click="OnToggle"/>
+      <Button x:Name="RemoveButton" Content="Excluir" Margin="0,8,0,0" Click="OnRemove"/>
+    </StackPanel>
+    <Grid Margin="16,0,0,12">
+      <ListView x:Name="AccountList" SelectionMode="Single" SelectionChanged="OnSelect" MouseDoubleClick="OnDouble">
+        <ListView.View><GridView>
+          <GridViewColumn Header="Site" Width="165" DisplayMemberBinding="{Binding Site}"/>
+          <GridViewColumn Header="Tipo" Width="125" DisplayMemberBinding="{Binding Kind}"/>
+          <GridViewColumn Header="Usuário" Width="120" DisplayMemberBinding="{Binding User}"/>
+          <GridViewColumn Header="Situação" Width="135" DisplayMemberBinding="{Binding State}"/>
+        </GridView></ListView.View>
+      </ListView>
+      <TextBlock x:Name="EmptyText" Text="Nenhuma conta cadastrada." Style="{StaticResource Hint}" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+    </Grid>
+  </DockPanel>
+</Window>

@@ -1,0 +1,171 @@
+<Window x:Class="Mdm.App.Windows.OptionsWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Style="{StaticResource Dialog}" WindowStartupLocation="CenterScreen" Title="Opções" Width="680" Height="620" MinWidth="620" MinHeight="560" ShowInTaskbar="False">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Style="{StaticResource Footer}"><StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button Content="Salvar" IsDefault="True" Style="{StaticResource Primary}" MinWidth="90" Click="OnSave"/>
+      <Button Content="Cancelar" IsCancel="True" MinWidth="90" Margin="8,0,0,0"/>
+    </StackPanel></Border>
+    <TabControl x:Name="Tabs" Margin="12">
+      <TabItem Header="Geral">
+        <StackPanel Margin="16,12">
+          <CheckBox x:Name="StartBox" Content="Iniciar o MDM com o Windows (fica perto do relógio)"/>
+          <CheckBox x:Name="TrayBox" Content="Ao fechar a janela, continuar aberto perto do relógio"/>
+          <CheckBox x:Name="ClipBox" Content="Oferecer o download quando eu copiar o link de um arquivo"/>
+          <TextBlock Text="Janelas" Style="{StaticResource H}" Margin="0,14,0,4"/>
+          <CheckBox x:Name="InfoBox" Content="Mostrar as informações do arquivo antes de baixar"/>
+          <CheckBox x:Name="ProgressBox" Content="Mostrar a janela de progresso ao iniciar"/>
+          <CheckBox x:Name="CompleteBox" Content="Mostrar a janela de download concluído"/>
+          <CheckBox x:Name="SoundBox" Content="Tocar um som ao concluir"/>
+          <TextBlock Text="Atualizações" Style="{StaticResource H}" Margin="0,14,0,6"/>
+          <StackPanel Orientation="Horizontal">
+            <ComboBox x:Name="UpdateBox" Width="330" AutomationProperties.Name="Atualizações">
+              <ComboBoxItem Content="Instalar sozinho quando o MDM estiver parado"/>
+              <ComboBoxItem Content="Só avisar quando houver versão nova"/>
+              <ComboBoxItem Content="Não procurar atualizações"/>
+            </ComboBox>
+            <Button Content="Procurar agora" Margin="8,0,0,0" Click="OnUpdate"/>
+          </StackPanel>
+          <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="As versões novas vêm da página do projeto no GitHub e são conferidas antes de instalar. Com a janela aberta ou algo baixando, o MDM espera."/>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="Aparência">
+        <StackPanel Margin="16,12">
+          <TextBlock Text="Tema" Style="{StaticResource H}"/>
+          <ListBox x:Name="ThemeList" Background="Transparent" BorderThickness="0" Padding="0" Margin="-4,0,0,0" SelectionChanged="OnTheme" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="Tema">
+            <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+            <ListBox.ItemContainerStyle>
+              <Style TargetType="ListBoxItem">
+                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+                <Setter Property="Template"><Setter.Value>
+                  <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="B" BorderThickness="2" BorderBrush="Transparent" Background="Transparent" CornerRadius="7" Padding="3" Margin="0,0,4,2"><ContentPresenter/></Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource HoverBorder}"/></Trigger>
+                      <Trigger Property="IsSelected" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </Setter.Value></Setter>
+              </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate><DataTemplate>
+              <StackPanel Width="134">
+                <!-- Miniatura da janela principal com as cores do tema -->
+                <Border Height="76" CornerRadius="4" BorderThickness="1" BorderBrush="{Binding Line}" Background="{Binding Bg}" SnapsToDevicePixels="True">
+                  <Grid Margin="6">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <StackPanel>
+                      <Border Height="5" Width="24" HorizontalAlignment="Left" CornerRadius="2" Background="{Binding Accent}"/>
+                      <Border Height="4" Width="19" HorizontalAlignment="Left" CornerRadius="2" Background="{Binding Muted}" Margin="0,8,0,0"/>
+                      <Border Height="4" Width="22" HorizontalAlignment="Left" CornerRadius="2" Background="{Binding Muted}" Margin="0,7,0,0"/>
+                      <Border Height="4" Width="16" HorizontalAlignment="Left" CornerRadius="2" Background="{Binding Muted}" Margin="0,7,0,0"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" CornerRadius="3" Background="{Binding Panel}" BorderBrush="{Binding Line}" BorderThickness="1">
+                      <StackPanel Margin="6,7">
+                        <Border Height="4" Width="58" HorizontalAlignment="Left" CornerRadius="2" Background="{Binding Text}"/>
+                        <Border Height="9" Margin="-3,6,-3,0" CornerRadius="2" Background="{Binding Selected}"><Border Height="4" Width="46" Margin="3,0" HorizontalAlignment="Left" CornerRadius="2" Background="{Binding Text}"/></Border>
+                        <Border Height="8" Width="34" HorizontalAlignment="Right" CornerRadius="2" Background="{Binding Accent}" Margin="0,11,0,0"/>
+                      </StackPanel>
+                    </Border>
+                  </Grid>
+                </Border>
+                <TextBlock Text="{Binding Name}" HorizontalAlignment="Center" Margin="0,4,0,1"/>
+              </StackPanel>
+            </DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock x:Name="AutoHint" Style="{StaticResource Hint}" Margin="0,2,0,0" Text="Automático usa o tema Claro ou o Escuro, conforme o modo escolhido no Windows."/>
+          <TextBlock Text="Cor de destaque" Style="{StaticResource H}" Margin="0,16,0,6"/>
+          <ListBox x:Name="AccentList" Background="Transparent" BorderThickness="0" Padding="0" Margin="-4,0,0,0" SelectionChanged="OnTheme" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Cor de destaque">
+            <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+            <ListBox.ItemContainerStyle>
+              <Style TargetType="ListBoxItem">
+                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                <Setter Property="ToolTip" Value="{Binding Name}"/>
+                <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+                <Setter Property="Template"><Setter.Value>
+                  <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="B" BorderThickness="2" BorderBrush="Transparent" Background="Transparent" CornerRadius="17" Padding="3" Margin="0,0,3,0"><Ellipse Width="24" Height="24" Fill="{Binding Brush}"/></Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource ControlBorder}"/></Trigger>
+                      <Trigger Property="IsSelected" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Text}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </Setter.Value></Setter>
+              </Style>
+            </ListBox.ItemContainerStyle>
+          </ListBox>
+          <TextBlock x:Name="AccentName" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="Navegador">
+        <DockPanel Margin="16,12">
+          <StackPanel DockPanel.Dock="Top">
+            <CheckBox x:Name="CaptureBox" Content="Pegar automaticamente os downloads do navegador"/>
+            <CheckBox x:Name="VideoBox" Content="Mostrar o botão &quot;Baixar vídeo&quot; sobre os vídeos das páginas"/>
+            <StackPanel Orientation="Horizontal" Margin="0,8"><TextBlock Text="Ignorar arquivos menores que" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBox x:Name="MinBox" Width="80" AutomationProperties.Name="Tamanho mínimo em KB"/><TextBlock Text="KB" VerticalAlignment="Center" Margin="8,0"/></StackPanel>
+          </StackPanel>
+          <Button DockPanel.Dock="Bottom" Content="Instalar ou verificar a extensão..." HorizontalAlignment="Left" Margin="0,10,0,0" Click="OnExtension"/>
+          <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="0.7*"/></Grid.RowDefinitions>
+            <TextBlock Text="Tipos de arquivo que o MDM pega (separados por espaço)" Margin="0,4,0,4"/>
+            <TextBox x:Name="TypesBox" Grid.Row="1" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Tipos de arquivo"/>
+            <TextBlock Text="Não pegar downloads destes sites (um por linha)" Grid.Row="2" Margin="0,10,0,4"/>
+            <TextBox x:Name="SitesBox" Grid.Row="3" AcceptsReturn="True" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Sites ignorados"/>
+          </Grid>
+        </DockPanel>
+      </TabItem>
+      <TabItem Header="Pastas">
+        <DockPanel Margin="16,12">
+          <StackPanel DockPanel.Dock="Bottom">
+            <Border Height="1" Background="{DynamicResource Line}" Margin="0,14,0,10"/>
+            <CheckBox x:Name="TempOn" Content="Baixar primeiro em uma pasta temporária e mover ao terminar" FontWeight="SemiBold"/>
+            <StackPanel IsEnabled="{Binding IsChecked, ElementName=TempOn}" Margin="23,2,0,0">
+              <DockPanel><Button DockPanel.Dock="Right" Content="Escolher..." Margin="8,0,0,0" Click="OnTempFolder"/><TextBox x:Name="TempBox" AutomationProperties.Name="Pasta temporária"/></DockPanel>
+              <DockPanel Margin="0,8,0,0"><Button x:Name="TempClean" DockPanel.Dock="Right" Content="Limpar sobras" Padding="10,4" Margin="8,0,0,0" IsEnabled="False" Click="OnTempClean"/><TextBlock x:Name="TempInfo" Style="{StaticResource Hint}" VerticalAlignment="Center"/></DockPanel>
+            </StackPanel>
+            <TextBlock Style="{StaticResource Hint}" Margin="23,6,0,0" Text="Assim só arquivos completos aparecem na pasta final. A mudança vale para os próximos downloads; os que já começaram terminam onde estão."/>
+          </StackPanel>
+          <TextBlock DockPanel.Dock="Top" Text="Cada categoria tem sua pasta e seus tipos de arquivo." Style="{StaticResource Hint}" Margin="0,0,0,8"/>
+          <DockPanel DockPanel.Dock="Left" Width="160">
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0"><Button x:Name="RemoveCategory" DockPanel.Dock="Right" Content="Excluir" Padding="8,5" Margin="6,0,0,0" Click="OnRemoveCategory"/><Button Content="Nova" Padding="8,5" Click="OnAddCategory"/></DockPanel>
+            <ListBox x:Name="CategoryList" DisplayMemberPath="Name" SelectionChanged="OnCategory" BorderBrush="{DynamicResource Line}" AutomationProperties.Name="Categorias"/>
+          </DockPanel>
+          <StackPanel Margin="14,0,0,0">
+            <TextBlock Text="Pasta" Margin="0,0,0,4"/>
+            <DockPanel><Button DockPanel.Dock="Right" Content="Escolher..." Margin="8,0,0,0" Click="OnFolder"/><TextBox x:Name="FolderBox" AutomationProperties.Name="Pasta da categoria"/></DockPanel>
+            <TextBlock Text="Tipos de arquivo (separados por espaço)" Margin="0,12,0,4"/>
+            <TextBox x:Name="ExtBox" Height="90" TextWrapping="Wrap" VerticalContentAlignment="Top" AutomationProperties.Name="Tipos da categoria"/>
+            <TextBlock x:Name="GeneralHint" Style="{StaticResource Hint}" Margin="0,8,0,0" Text="A categoria Geral recebe tudo o que não se encaixa nas outras."/>
+          </StackPanel>
+        </DockPanel>
+      </TabItem>
+      <TabItem Header="Conexão">
+        <StackPanel Margin="16,12">
+          <StackPanel Orientation="Horizontal"><TextBlock Text="Conexões por arquivo" Width="230" VerticalAlignment="Center"/><ComboBox x:Name="ConnBox" Width="90" AutomationProperties.Name="Conexões por arquivo"/></StackPanel>
+          <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,12" Text="Mais conexões costumam acelerar, mas alguns servidores recusam. 8 funciona bem na maioria."/>
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,8"><TextBlock Text="Tentativas quando a conexão cai" Width="230" VerticalAlignment="Center"/><TextBox x:Name="RetryBox" Width="90" AutomationProperties.Name="Tentativas"/></StackPanel>
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,12"><TextBlock Text="Tempo limite sem resposta (segundos)" Width="230" VerticalAlignment="Center"/><TextBox x:Name="TimeoutBox" Width="90" AutomationProperties.Name="Tempo limite"/></StackPanel>
+          <CheckBox x:Name="LimitOn" Content="Limitar a velocidade total"/>
+          <StackPanel Orientation="Horizontal" Margin="22,2,0,12"><TextBox x:Name="LimitBox" Width="90" AutomationProperties.Name="Limite em KB por segundo"/><TextBlock Text="KB/s, somando todos os downloads" VerticalAlignment="Center" Margin="8,0"/></StackPanel>
+          <TextBlock Text="Identificação do navegador (User-Agent)" Margin="0,4,0,4"/>
+          <TextBox x:Name="AgentBox" AutomationProperties.Name="User-Agent"/>
+          <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" Text="Usada nos links adicionados à mão. Os que vêm da extensão usam a do seu navegador."/>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="Proxy">
+        <StackPanel Margin="16,12">
+          <RadioButton x:Name="ProxySystem" Content="Usar a configuração do Windows (recomendado)" GroupName="P"/>
+          <RadioButton x:Name="ProxyNone" Content="Não usar proxy" GroupName="P"/>
+          <RadioButton x:Name="ProxyManual" Content="Configurar manualmente" GroupName="P"/>
+          <Grid Margin="22,6,0,0" IsEnabled="{Binding IsChecked, ElementName=ProxyManual}" HorizontalAlignment="Left">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="90"/><ColumnDefinition Width="240"/><ColumnDefinition Width="60"/><ColumnDefinition Width="80"/></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition Height="38"/><RowDefinition Height="38"/><RowDefinition Height="38"/></Grid.RowDefinitions>
+            <TextBlock Text="Endereço" VerticalAlignment="Center"/><TextBox x:Name="ProxyHost" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="Endereço do proxy"/>
+            <TextBlock Text="Porta" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Center"/><TextBox x:Name="ProxyPort" Grid.Column="3" VerticalAlignment="Center" AutomationProperties.Name="Porta do proxy"/>
+            <TextBlock Text="Usuário" Grid.Row="1" VerticalAlignment="Center"/><TextBox x:Name="ProxyUser" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="Usuário do proxy"/>
+            <TextBlock Text="Senha" Grid.Row="2" VerticalAlignment="Center"/><PasswordBox x:Name="ProxyPass" Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="Senha do proxy"/>
+          </Grid>
+          <TextBlock Style="{StaticResource Hint}" Margin="0,14,0,0" Text="O proxy vale para HTTP e HTTPS. Downloads por FTP conectam direto."/>
+        </StackPanel>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

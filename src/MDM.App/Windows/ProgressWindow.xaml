@@ -1,0 +1,54 @@
+<Window x:Class="Mdm.App.Windows.ProgressWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Style="{StaticResource Dialog}" WindowStartupLocation="CenterScreen" xmlns:local="clr-namespace:Mdm.App" Width="560" SizeToContent="Height" ResizeMode="CanMinimize">
+  <StackPanel>
+    <TabControl Margin="12,12,12,8" MinHeight="232">
+      <TabItem Header="Status do download">
+        <StackPanel Margin="12,10">
+          <TextBlock x:Name="UrlText" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}" Margin="0,0,0,8"/>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition Height="Auto" MinHeight="24"/><RowDefinition Height="24"/><RowDefinition Height="24"/><RowDefinition Height="24"/><RowDefinition Height="24"/><RowDefinition Height="24"/></Grid.RowDefinitions>
+            <TextBlock Text="Status" Style="{StaticResource Label}"/><TextBlock x:Name="StatusText" Grid.Column="1" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" MaxHeight="54" Margin="0,3"/>
+            <TextBlock Text="Tamanho" Grid.Row="1" Style="{StaticResource Label}"/><TextBlock x:Name="SizeText" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center"/>
+            <TextBlock Text="Baixado" Grid.Row="2" Style="{StaticResource Label}"/><TextBlock x:Name="DoneText" Grid.Row="2" Grid.Column="1" VerticalAlignment="Center"/>
+            <TextBlock Text="Velocidade" Grid.Row="3" Style="{StaticResource Label}"/><TextBlock x:Name="SpeedText" Grid.Row="3" Grid.Column="1" VerticalAlignment="Center"/>
+            <TextBlock Text="Tempo restante" Grid.Row="4" Style="{StaticResource Label}"/><TextBlock x:Name="EtaText" Grid.Row="4" Grid.Column="1" VerticalAlignment="Center"/>
+            <TextBlock Text="Permite retomar" Grid.Row="5" Style="{StaticResource Label}"/><TextBlock x:Name="ResumeText" Grid.Row="5" Grid.Column="1" VerticalAlignment="Center"/>
+          </Grid>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="Limite de velocidade">
+        <StackPanel Margin="14,12">
+          <CheckBox x:Name="LimitOn" Content="Limitar a velocidade deste download" Click="OnLimit"/>
+          <StackPanel Orientation="Horizontal" Margin="22,4,0,0">
+            <TextBox x:Name="LimitBox" Width="90" Text="512" TextChanged="OnLimit" AutomationProperties.Name="Limite em KB por segundo"/>
+            <TextBlock Text="KB/s" VerticalAlignment="Center" Margin="8,0"/>
+          </StackPanel>
+          <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,0" Text="Útil para navegar ou assistir enquanto baixa. O limite geral fica na barra inferior da janela principal."/>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="Ao concluir">
+        <StackPanel Margin="14,12">
+          <CheckBox x:Name="OpenBox" Content="Abrir o arquivo"/>
+          <CheckBox x:Name="PowerBox" Content="Depois de terminar:"/>
+          <ComboBox x:Name="PowerAction" Width="220" HorizontalAlignment="Left" Margin="22,2,0,0" SelectedIndex="0" IsEnabled="{Binding IsChecked, ElementName=PowerBox}" AutomationProperties.Name="Ação ao terminar">
+            <ComboBoxItem Content="Desligar o computador"/><ComboBoxItem Content="Suspender"/><ComboBoxItem Content="Hibernar"/><ComboBoxItem Content="Fechar o MDM"/>
+          </ComboBox>
+          <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,0" Text="Há uma contagem de 60 segundos para cancelar antes de desligar. Deixe esta janela aberta ou minimizada."/>
+        </StackPanel>
+      </TabItem>
+    </TabControl>
+    <local:SegmentBar x:Name="Bar" Height="18" Margin="12,0"/>
+    <DockPanel Margin="12,10,12,12" LastChildFill="False">
+      <Button x:Name="DetailsButton" Content="Ocultar detalhes" DockPanel.Dock="Left" Click="OnDetails"/>
+      <Button Content="Fechar" DockPanel.Dock="Right" MinWidth="90" Click="OnClose" ToolTip="O download continua na janela principal"/>
+      <Button x:Name="PauseButton" DockPanel.Dock="Right" MinWidth="100" Margin="0,0,8,0" Style="{StaticResource Primary}" Click="OnPause"/>
+    </DockPanel>
+    <ListView x:Name="Parts" Height="168" Margin="12,0,12,12">
+      <ListView.View><GridView>
+        <GridViewColumn Header="Nº" Width="44" DisplayMemberBinding="{Binding Number}"/>
+        <GridViewColumn Header="Baixado" Width="110" DisplayMemberBinding="{Binding Done}"/>
+        <GridViewColumn Header="Informação" Width="318" DisplayMemberBinding="{Binding Info}"/>
+      </GridView></ListView.View>
+    </ListView>
+  </StackPanel>
+</Window>
