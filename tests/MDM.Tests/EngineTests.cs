@@ -10,6 +10,8 @@ internal static class Init
     internal static void Run() => Environment.SetEnvironmentVariable("MDM_DATA_DIR", Path.Combine(Path.GetTempPath(), "mdm-tests-" + Guid.NewGuid().ToString("N")));
 }
 
+// Cada DownloadManager carrega a lista gravada na pasta de dados: classes que a compartilham não podem rodar ao mesmo tempo.
+[Collection("pasta de dados")]
 public sealed class EngineTests : IClassFixture<TestServer>, IAsyncLifetime
 {
     private readonly TestServer _s;

@@ -3,6 +3,7 @@ using Mdm.Core;
 namespace Mdm.Tests;
 
 /// <summary>Pasta temporária. O executável dos testes e a pasta de dados costumam ficar em discos diferentes, o que exercita a cópia.</summary>
+[Collection("pasta de dados")]
 public sealed class TempFolderTests : IClassFixture<TestServer>, IAsyncLifetime
 {
     private readonly TestServer _s;
