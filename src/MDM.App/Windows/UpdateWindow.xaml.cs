@@ -23,14 +23,14 @@ public partial class UpdateWindow : Window
         var active = App.Manager.ActiveCount;
         (TitleText.Text, DetailText.Text) = phase switch
         {
-            UpdatePhase.Checking => ("Procurando atualizações...", ""),
-            UpdatePhase.Available when UpdateService.CanInstall => ($"Versão {info!.Version} disponível", $"Você usa a {App.Version}. Download de {Format.Size(info.Size)}."),
-            UpdatePhase.Available => ($"Versão {info!.Version} disponível", $"Você usa a {App.Version}. Esta cópia não foi instalada pelo instalador: baixe a nova versão na página do GitHub."),
-            UpdatePhase.Downloading => ($"Baixando a versão {info!.Version}...", $"{UpdateService.Percent:0}% de {Format.Size(info.Size)}"),
-            UpdatePhase.Ready => ($"Versão {info!.Version} pronta para instalar", "O MDM fecha e abre de novo em alguns segundos." + (active > 0 ? " Os downloads em andamento param e continuam em seguida." : "")),
-            UpdatePhase.Installing => ($"Instalando a versão {info!.Version}...", "O MDM vai fechar e abrir de novo."),
-            UpdatePhase.Error => ("Não foi possível atualizar", UpdateService.Error!),
-            _ => ("Você já tem a versão mais recente", $"Versão {App.Version}"),
+            UpdatePhase.Checking => (T("Procurando atualizações..."), ""),
+            UpdatePhase.Available when UpdateService.CanInstall => (F("Versão {0} disponível", info!.Version), F("Você usa a {0}. Download de {1}.", App.Version, Format.Size(info.Size))),
+            UpdatePhase.Available => (F("Versão {0} disponível", info!.Version), F("Você usa a {0}. Esta cópia não foi instalada pelo instalador: baixe a nova versão na página do GitHub.", App.Version)),
+            UpdatePhase.Downloading => (F("Baixando a versão {0}...", info!.Version), F("{0:0}% de {1}", UpdateService.Percent, Format.Size(info.Size))),
+            UpdatePhase.Ready => (F("Versão {0} pronta para instalar", info!.Version), T("O MDM fecha e abre de novo em alguns segundos.") + (active > 0 ? " " + T("Os downloads em andamento param e continuam em seguida.") : "")),
+            UpdatePhase.Installing => (F("Instalando a versão {0}...", info!.Version), T("O MDM vai fechar e abrir de novo.")),
+            UpdatePhase.Error => (T("Não foi possível atualizar"), UpdateService.Error!),
+            _ => (T("Você já tem a versão mais recente"), F("Versão {0}", App.Version)),
         };
         Bar.Visibility = phase == UpdatePhase.Downloading ? Visibility.Visible : Visibility.Collapsed;
         Bar.Value = UpdateService.Percent;
@@ -38,9 +38,9 @@ public partial class UpdateWindow : Window
         var notes = phase is UpdatePhase.Checking or UpdatePhase.Idle ? "" : info?.Notes ?? "";
         if (NotesBox.Text != notes) NotesBox.Text = notes;
         NotesBox.Visibility = notes.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        GoButton.Content = phase switch { UpdatePhase.Error => "Tentar de novo", UpdatePhase.Ready => "Reiniciar e instalar", _ => "Atualizar agora" };
+        GoButton.Content = phase switch { UpdatePhase.Error => T("Tentar de novo"), UpdatePhase.Ready => T("Reiniciar e instalar"), _ => T("Atualizar agora") };
         GoButton.Visibility = phase is UpdatePhase.Ready or UpdatePhase.Error || (phase == UpdatePhase.Available && UpdateService.CanInstall) ? Visibility.Visible : Visibility.Collapsed;
-        CloseButton.Content = phase is UpdatePhase.Available or UpdatePhase.Ready ? "Depois" : "Fechar";
+        CloseButton.Content = phase is UpdatePhase.Available or UpdatePhase.Ready ? T("Depois") : T("Fechar");
     }
 
     private async void OnGo(object sender, RoutedEventArgs e)

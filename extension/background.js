@@ -1,5 +1,6 @@
 // Extensão do MDM: entrega ao programa os downloads, links e vídeos do navegador.
 const HOST = 'com.mestre.mdm';
+const t = key => chrome.i18n.getMessage(key); // textos em _locales, no idioma do navegador
 const DEFAULTS = { capture: true, videoPanel: true, minSizeKB: 200, extensions: [], excludedSites: [] };
 
 // ---------- Conversa com o programa ----------
@@ -45,8 +46,8 @@ async function download(info) {
   try {
     const reply = await send({ type: 'download', download: await describe(info) });
     if (reply?.ok) return true;
-    notify(reply?.error || 'O MDM não aceitou este link.');
-  } catch { notify('Não consegui falar com o MDM. Verifique se o programa está instalado.'); }
+    notify(reply?.error || t('linkRefused'));
+  } catch { notify(t('noContact')); }
   return false;
 }
 
@@ -199,7 +200,7 @@ async function batch(tab, frameId, onlySelection) {
       return [...new Set(nodes)].filter(u => /^(https?|ftp):/i.test(u) && u.split('#')[0] !== location.href.split('#')[0]).slice(0, 3000);
     },
   });
-  if (!links?.length) { notify('Nenhum link encontrado.'); return; }
+  if (!links?.length) { notify(t('noLinks')); return; }
   const byOrigin = new Map();
   const items = [];
   for (const url of links) {
@@ -210,25 +211,27 @@ async function batch(tab, frameId, onlySelection) {
   }
   try {
     const reply = await send({ type: 'batch', items });
-    if (!reply?.ok) notify(reply?.error || 'O MDM não aceitou os links.');
-  } catch { notify('Não consegui falar com o MDM. Verifique se o programa está instalado.'); }
+    if (!reply?.ok) notify(reply?.error || t('linksRefused'));
+  } catch { notify(t('noContact')); }
 }
 
-chrome.runtime.onInstalled.addListener(() => {
+// Refeito ao abrir o navegador: o idioma dele pode ter mudado.
+function start() {
   chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({ id: 'link', title: 'Baixar link com o MDM', contexts: ['link'] });
-    chrome.contextMenus.create({ id: 'media', title: 'Baixar com o MDM', contexts: ['image', 'video', 'audio'] });
-    chrome.contextMenus.create({ id: 'selection', title: 'Baixar links selecionados com o MDM', contexts: ['selection'] });
-    chrome.contextMenus.create({ id: 'page', title: 'Baixar todos os links com o MDM', contexts: ['page'] });
+    chrome.contextMenus.create({ id: 'link', title: t('menuLink'), contexts: ['link'] });
+    chrome.contextMenus.create({ id: 'media', title: t('menuMedia'), contexts: ['image', 'video', 'audio'] });
+    chrome.contextMenus.create({ id: 'selection', title: t('menuSelection'), contexts: ['selection'] });
+    chrome.contextMenus.create({ id: 'page', title: t('menuPage'), contexts: ['page'] });
   });
   send({ type: 'ping' }).catch(() => {});
-});
-chrome.runtime.onStartup.addListener(() => { send({ type: 'ping' }).catch(() => {}); });
+}
+chrome.runtime.onInstalled.addListener(start);
+chrome.runtime.onStartup.addListener(start);
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   const referrer = info.frameUrl || info.pageUrl;
-  if (info.menuItemId === 'link') isWeb(info.linkUrl) ? download({ url: info.linkUrl, referrer }) : notify('Este link não é de um arquivo.');
-  else if (info.menuItemId === 'media') isWeb(info.srcUrl) ? download({ url: info.srcUrl, referrer }) : notify('Este vídeo é montado pela página. Use o botão "Baixar vídeo" sobre ele ou o ícone do MDM.');
+  if (info.menuItemId === 'link') isWeb(info.linkUrl) ? download({ url: info.linkUrl, referrer }) : notify(t('notAFile'));
+  else if (info.menuItemId === 'media') isWeb(info.srcUrl) ? download({ url: info.srcUrl, referrer }) : notify(t('pageVideo'));
   else batch(tab, info.frameId, info.menuItemId === 'selection');
 });
 

@@ -7,7 +7,7 @@ namespace Mdm.Core;
 /// <summary>Erro com mensagem pronta para o usuário.</summary>
 public class DownloadException(string message, Exception? inner = null) : Exception(message, inner);
 
-public sealed class AuthRequiredException(string host) : DownloadException($"O site {host} exige usuário e senha")
+public sealed class AuthRequiredException(string host) : DownloadException(F("O site {0} exige usuário e senha", host))
 {
     public string Host { get; } = host;
 }
@@ -22,14 +22,14 @@ internal sealed class HttpStatusException(HttpStatusCode code, TimeSpan? retryAf
 
     private static string Describe(HttpStatusCode code) => (int)code switch
     {
-        403 => "Acesso negado pelo servidor (403). O link pode ter expirado ou exigir login",
-        404 => "Arquivo não encontrado no servidor (404)",
-        407 => "O proxy exige usuário e senha (407)",
-        410 => "O arquivo foi removido do servidor (410)",
-        429 => "Muitas conexões: o servidor pediu para esperar (429)",
-        503 => "Servidor ocupado (503)",
-        >= 500 => $"Erro no servidor ({(int)code})",
-        _ => $"O servidor respondeu com o código {(int)code}",
+        403 => T("Acesso negado pelo servidor (403). O link pode ter expirado ou exigir login"),
+        404 => T("Arquivo não encontrado no servidor (404)"),
+        407 => T("O proxy exige usuário e senha (407)"),
+        410 => T("O arquivo foi removido do servidor (410)"),
+        429 => T("Muitas conexões: o servidor pediu para esperar (429)"),
+        503 => T("Servidor ocupado (503)"),
+        >= 500 => F("Erro no servidor ({0})", (int)code),
+        _ => F("O servidor respondeu com o código {0}", (int)code),
     };
 }
 
@@ -91,7 +91,7 @@ internal sealed class HttpSession : IDisposable
             h.TryAddWithoutValidation("User-Agent", _userAgent);
             h.TryAddWithoutValidation("Accept", "*/*");
             h.TryAddWithoutValidation("Accept-Encoding", "identity");
-            h.TryAddWithoutValidation("Accept-Language", "pt-BR,pt;q=0.9,en;q=0.8");
+            h.TryAddWithoutValidation("Accept-Language", Lang.AcceptLanguage);
             if (_referrer is not null && !(uri.Scheme == "http" && _referrer.StartsWith("https:", StringComparison.OrdinalIgnoreCase)))
                 h.TryAddWithoutValidation("Referer", _referrer);
             if (_jar.HeaderFor(uri) is { } cookie) h.TryAddWithoutValidation("Cookie", cookie);
@@ -102,7 +102,7 @@ internal sealed class HttpSession : IDisposable
             {
                 cts.CancelAfter(_timeout);
                 try { response = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cts.Token).ConfigureAwait(false); }
-                catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new TimeoutException("O servidor demorou demais para responder"); }
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new TimeoutException(T("O servidor demorou demais para responder")); }
             }
 
             if (response.Headers.TryGetValues("Set-Cookie", out var setCookies)) _jar.StoreFrom(uri, setCookies);
@@ -111,13 +111,13 @@ internal sealed class HttpSession : IDisposable
             {
                 response.Dispose();
                 var next = location.IsAbsoluteUri ? location : new Uri(uri, location);
-                if (next.Scheme is not ("http" or "https")) throw new DownloadException($"Redirecionamento não permitido para {next.Scheme}:");
+                if (next.Scheme is not ("http" or "https")) throw new DownloadException(F("Redirecionamento não permitido para {0}:", next.Scheme));
                 uri = next;
                 continue;
             }
             return (response, uri);
         }
-        throw new DownloadException("O servidor redirecionou vezes demais");
+        throw new DownloadException(T("O servidor redirecionou vezes demais"));
     }
 
     /// <summary>Converte qualquer resposta que não seja de sucesso em exceção (e a descarta).</summary>
@@ -138,7 +138,7 @@ internal sealed class HttpSession : IDisposable
         EnsureSuccess(response, final);
         using (response)
         {
-            if (from is not null && response.StatusCode != HttpStatusCode.PartialContent) throw new DownloadException("O servidor não aceita baixar partes deste vídeo");
+            if (from is not null && response.StatusCode != HttpStatusCode.PartialContent) throw new DownloadException(T("O servidor não aceita baixar partes deste vídeo"));
             await using var stream = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
             using var ms = new MemoryStream();
             var buffer = new byte[64 * 1024];
@@ -149,7 +149,7 @@ internal sealed class HttpSession : IDisposable
                 if (n == 0) break;
                 if (onRead is not null) await onRead(n, ct).ConfigureAwait(false);
                 ms.Write(buffer, 0, n);
-                if (ms.Length > maxBytes) throw new DownloadException("Resposta maior que o esperado");
+                if (ms.Length > maxBytes) throw new DownloadException(T("Resposta maior que o esperado"));
             }
             return (ms.ToArray(), final);
         }
@@ -166,7 +166,7 @@ internal sealed class HttpSession : IDisposable
     {
         readCts.CancelAfter(_timeout);
         try { return await stream.ReadAsync(buffer, readCts.Token).ConfigureAwait(false); }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new TimeoutException("A conexão parou de enviar dados"); }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new TimeoutException(T("A conexão parou de enviar dados")); }
         finally { readCts.CancelAfter(Timeout.InfiniteTimeSpan); }
     }
 

@@ -33,8 +33,8 @@ public sealed partial class Updater(string? api = null, string? folder = null)
         {
             using var response = await client.GetAsync(_latest, limit.Token).ConfigureAwait(false);
             if (response.StatusCode == HttpStatusCode.NotFound) return null; // nada publicado ainda
-            if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests) throw new UpdateException("O GitHub limitou as consultas desta rede. Tente de novo mais tarde.");
-            if (!response.IsSuccessStatusCode) throw new UpdateException($"O GitHub respondeu com erro ({(int)response.StatusCode}).");
+            if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests) throw new UpdateException(T("O GitHub limitou as consultas desta rede. Tente de novo mais tarde."));
+            if (!response.IsSuccessStatusCode) throw new UpdateException(F("O GitHub respondeu com erro ({0}).", (int)response.StatusCode));
             var info = Parse(await response.Content.ReadAsStringAsync(limit.Token).ConfigureAwait(false));
             return info is not null && info.Version > current ? info : null;
         }
@@ -54,7 +54,7 @@ public sealed partial class Updater(string? api = null, string? folder = null)
             using var client = Client(settings);
             limit.CancelAfter(Stall);
             using var response = await client.GetAsync(info.Download, HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);
-            if (!response.IsSuccessStatusCode) throw new UpdateException($"O GitHub não entregou o instalador ({(int)response.StatusCode}).");
+            if (!response.IsSuccessStatusCode) throw new UpdateException(F("O GitHub não entregou o instalador ({0}).", (int)response.StatusCode));
             using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             long total = 0;
             await using (var input = await response.Content.ReadAsStreamAsync(limit.Token).ConfigureAwait(false))
@@ -73,7 +73,7 @@ public sealed partial class Updater(string? api = null, string? folder = null)
                 }
             }
             if (total != info.Size || !Convert.ToHexStringLower(hash.GetHashAndReset()).Equals(info.Sha256, StringComparison.Ordinal))
-                throw new UpdateException("O instalador chegou incompleto ou alterado e foi descartado. Tente de novo.");
+                throw new UpdateException(T("O instalador chegou incompleto ou alterado e foi descartado. Tente de novo."));
             File.Move(partial, target, true);
             return target;
         }
@@ -128,11 +128,11 @@ public sealed partial class Updater(string? api = null, string? folder = null)
             if (InstallerName().Match(name) is not { Success: true } m || ParseVersion(m.Groups[1].Value) != version) continue;
             var size = asset.GetProperty("size").GetInt64();
             var digest = asset.TryGetProperty("digest", out var d) ? d.GetString() ?? "" : "";
-            if (!Digest().IsMatch(digest)) throw new UpdateException("A versão publicada não traz o código de verificação do instalador, por isso não será usada.");
+            if (!Digest().IsMatch(digest)) throw new UpdateException(T("A versão publicada não traz o código de verificação do instalador, por isso não será usada."));
             if (size is <= 0 or > MaxSize || !Uri.TryCreate(asset.GetProperty("browser_download_url").GetString(), UriKind.Absolute, out var url) || !Trusted(url))
-                throw new UpdateException("A versão publicada tem dados inválidos, por isso não será usada.");
+                throw new UpdateException(T("A versão publicada tem dados inválidos, por isso não será usada."));
             var notes = root.TryGetProperty("body", out var b) ? b.GetString() ?? "" : "";
-            return new UpdateInfo(version, PlainNotes(notes), $"{ProjectPage}/releases/tag/v{version}", url, name, size, digest["sha256:".Length..].ToLowerInvariant());
+            return new UpdateInfo(version, PlainNotes(LocalNotes(notes, Lang.Current != Lang.Source)), $"{ProjectPage}/releases/tag/v{version}", url, name, size, digest["sha256:".Length..].ToLowerInvariant());
         }
         return null;
     }
@@ -141,6 +141,13 @@ public sealed partial class Updater(string? api = null, string? folder = null)
 
     public static Version? ParseVersion(string? text) =>
         Version.TryParse(text?.Trim().TrimStart('v', 'V'), out var v) && v.Revision < 0 ? new Version(v.Major, v.Minor, Math.Max(v.Build, 0)) : null;
+
+    /// <summary>As notas trazem a parte em português e, a partir de "What's new", a parte em inglês. Sem a segunda, vale tudo.</summary>
+    internal static string LocalNotes(string markdown, bool english)
+    {
+        var start = markdown.IndexOf("## What's new", StringComparison.Ordinal);
+        return start < 0 ? markdown : english ? markdown[start..] : markdown[..start];
+    }
 
     /// <summary>As notas são escritas em Markdown; a janela mostra texto simples.</summary>
     internal static string PlainNotes(string markdown)
@@ -174,10 +181,10 @@ public sealed partial class Updater(string? api = null, string? folder = null)
     private static UpdateException? Translate(Exception ex, CancellationToken caller) => ex switch
     {
         UpdateException => null,
-        OperationCanceledException when !caller.IsCancellationRequested => new("O GitHub demorou demais para responder.", ex),
-        HttpRequestException or HttpIOException => new("Não foi possível falar com o GitHub. Verifique a conexão com a internet.", ex),
-        JsonException or KeyNotFoundException or InvalidOperationException or FormatException => new("O GitHub respondeu em um formato inesperado.", ex),
-        IOException or UnauthorizedAccessException => new("Não foi possível gravar o instalador. Verifique o espaço em disco.", ex),
+        OperationCanceledException when !caller.IsCancellationRequested => new(T("O GitHub demorou demais para responder."), ex),
+        HttpRequestException or HttpIOException => new(T("Não foi possível falar com o GitHub. Verifique a conexão com a internet."), ex),
+        JsonException or KeyNotFoundException or InvalidOperationException or FormatException => new(T("O GitHub respondeu em um formato inesperado."), ex),
+        IOException or UnauthorizedAccessException => new(T("Não foi possível gravar o instalador. Verifique o espaço em disco."), ex),
         _ => null,
     };
 

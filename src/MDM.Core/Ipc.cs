@@ -71,7 +71,7 @@ public static class Ipc
         var header = new byte[4];
         if (await stream.ReadAtLeastAsync(header, 4, false, ct).ConfigureAwait(false) < 4) return null;
         var length = BinaryPrimitives.ReadInt32LittleEndian(header);
-        if (length is <= 0 or > MaxMessage) throw new InvalidDataException("Mensagem com tamanho inválido");
+        if (length is <= 0 or > MaxMessage) throw new InvalidDataException(T("Mensagem com tamanho inválido"));
         var data = new byte[length];
         await stream.ReadExactlyAsync(data, ct).ConfigureAwait(false);
         return data;
@@ -118,7 +118,7 @@ public static class Ipc
                 if (await ReadFrameAsync(pipe, cts.Token).ConfigureAwait(false) is not { } data) return;
                 IpcReply reply;
                 try { reply = handler(JsonSerializer.Deserialize<IpcRequest>(data, Json) ?? new IpcRequest()); }
-                catch (JsonException) { reply = new IpcReply { Error = "Mensagem inválida" }; }
+                catch (JsonException) { reply = new IpcReply { Error = T("Mensagem inválida") }; }
                 await WriteFrameAsync(pipe, JsonSerializer.SerializeToUtf8Bytes(reply, Json), cts.Token).ConfigureAwait(false);
                 pipe.WaitForPipeDrain();
             }

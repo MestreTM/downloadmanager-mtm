@@ -17,7 +17,7 @@ public partial class SchedulerWindow : Window
     {
         InitializeComponent();
         ConcurrentBox.ItemsSource = Enumerable.Range(1, 10).ToList();
-        foreach (var (day, name) in new[] { (DayOfWeek.Monday, "Seg"), (DayOfWeek.Tuesday, "Ter"), (DayOfWeek.Wednesday, "Qua"), (DayOfWeek.Thursday, "Qui"), (DayOfWeek.Friday, "Sex"), (DayOfWeek.Saturday, "Sáb"), (DayOfWeek.Sunday, "Dom") })
+        foreach (var (day, name) in new[] { (DayOfWeek.Monday, T("Seg")), (DayOfWeek.Tuesday, T("Ter")), (DayOfWeek.Wednesday, T("Qua")), (DayOfWeek.Thursday, T("Qui")), (DayOfWeek.Friday, T("Sex")), (DayOfWeek.Saturday, T("Sáb")), (DayOfWeek.Sunday, T("Dom")) })
         {
             var box = new CheckBox { Content = name, Margin = new Thickness(0, 4, 14, 4) };
             _days.Add((day, box));
@@ -46,7 +46,7 @@ public partial class SchedulerWindow : Window
     private void ShowQueue(DownloadQueue q)
     {
         _queue = q;
-        NameBox.Text = q.Name;
+        NameBox.Text = q.Display;
         NameBox.IsEnabled = DeleteQueue.IsEnabled = q.Id != DownloadQueue.MainId;
         ConcurrentBox.SelectedItem = Math.Clamp(q.MaxConcurrent, 1, 10);
         ScheduleBox.IsChecked = q.ScheduleEnabled;
@@ -55,7 +55,7 @@ public partial class SchedulerWindow : Window
         StopTime.Text = q.StopAt.ToString(@"hh\:mm");
         foreach (var (day, box) in _days) box.IsChecked = q.Days.Contains(day);
         EndBox.SelectedIndex = (int)q.EndAction;
-        RunButton.Content = q.Running ? "Parar fila" : "Iniciar fila agora";
+        RunButton.Content = q.Running ? T("Parar fila") : T("Iniciar fila agora");
         ShowFiles(null);
     }
 
@@ -73,10 +73,10 @@ public partial class SchedulerWindow : Window
     private bool Store()
     {
         if (_queue is not { } q) return true;
-        if (!TryTime(StartBox.Text, out var start) || !TryTime(StopTime.Text, out var stop)) { Dialogs.Error("Informe os horários no formato 23:00."); return false; }
-        if (ScheduleBox.IsChecked == true && _days.All(d => d.Box.IsChecked != true)) { Dialogs.Error("Marque pelo menos um dia da semana."); return false; }
-        if (ScheduleBox.IsChecked == true && StopBox.IsChecked == true && start == stop) { Dialogs.Error("O horário de parar deve ser diferente do de começar."); return false; }
-        q.Name = NameBox.Text.Trim() is { Length: > 0 } n ? n : q.Name;
+        if (!TryTime(StartBox.Text, out var start) || !TryTime(StopTime.Text, out var stop)) { Dialogs.Error(T("Informe os horários no formato 23:00.")); return false; }
+        if (ScheduleBox.IsChecked == true && _days.All(d => d.Box.IsChecked != true)) { Dialogs.Error(T("Marque pelo menos um dia da semana.")); return false; }
+        if (ScheduleBox.IsChecked == true && StopBox.IsChecked == true && start == stop) { Dialogs.Error(T("O horário de parar deve ser diferente do de começar.")); return false; }
+        if (NameBox.Text.Trim() is { Length: > 0 } n && n != q.Display) q.Name = n;
         q.MaxConcurrent = (int)ConcurrentBox.SelectedItem;
         q.ScheduleEnabled = ScheduleBox.IsChecked == true;
         q.StartAt = start;
@@ -105,14 +105,14 @@ public partial class SchedulerWindow : Window
 
     private void OnNew(object sender, RoutedEventArgs e)
     {
-        if (!Store() || Dialogs.Prompt(this, "Nova fila", "Nome da fila:", "Nova fila") is not { } name) return;
-        if (M.Queues.Any(q => q.Name.Equals(name, StringComparison.CurrentCultureIgnoreCase))) { Dialogs.Error("Já existe uma fila com esse nome."); return; }
+        if (!Store() || Dialogs.Prompt(this, T("Nova fila"), T("Nome da fila:"), T("Nova fila")) is not { } name) return;
+        if (M.Queues.Any(q => q.Display.Equals(name, StringComparison.CurrentCultureIgnoreCase))) { Dialogs.Error(T("Já existe uma fila com esse nome.")); return; }
         Reload(M.AddQueue(name).Id);
     }
 
     private void OnDelete(object sender, RoutedEventArgs e)
     {
-        if (!Dialogs.Confirm($"Excluir a fila \"{_queue!.Name}\"?\nOs arquivos dela continuam na lista de downloads.")) return;
+        if (!Dialogs.Confirm(F("Excluir a fila \"{0}\"?\nOs arquivos dela continuam na lista de downloads.", _queue!.Display))) return;
         M.RemoveQueue(_queue);
         _queue = null;
         Reload(null);

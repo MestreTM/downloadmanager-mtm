@@ -65,9 +65,9 @@ public sealed class DownloadRow : Observable
         Active = i.IsActive;
         Eta = Format.Time(i.Eta);
         Speed = Format.Speed(i.Speed);
-        Date = MainWindow.LastActivity(i).ToString("dd/MM/yyyy HH:mm");
+        Date = MainWindow.LastActivity(i).ToString("g");
         Description = i.Description ?? "";
-        Queue = App.Manager.Queue(i.QueueId)?.Name ?? "";
+        Queue = App.Manager.Queue(i.QueueId)?.Display ?? "";
         Status = Labels.Status(i);
         StatusBrush = Labels.Brush(i.Status);
     }
@@ -77,13 +77,13 @@ public static class Labels
 {
     public static string Status(DownloadItem i) => i.Status switch
     {
-        DownloadStatus.Completed => "Concluído",
-        DownloadStatus.Connecting => "Conectando...",
-        DownloadStatus.Finishing => i.MovePercent is { } m ? $"Movendo {m}%" : "Finalizando...",
-        DownloadStatus.Downloading => i.Percent > 0 ? $"{i.Percent:0.0}%" : "Baixando",
-        DownloadStatus.Queued => i.Percent > 0 ? $"Na fila ({i.Percent:0.0}%)" : "Na fila",
-        DownloadStatus.Error => i.Error ?? "Erro",
-        _ => i.Percent > 0 ? $"Parado ({i.Percent:0.0}%)" : "Parado",
+        DownloadStatus.Completed => T("Concluído"),
+        DownloadStatus.Connecting => T("Conectando..."),
+        DownloadStatus.Finishing => i.MovePercent is { } m ? F("Movendo {0}%", m) : T("Finalizando..."),
+        DownloadStatus.Downloading => i.Percent > 0 ? $"{i.Percent:0.0}%" : T("Baixando"),
+        DownloadStatus.Queued => i.Percent > 0 ? F("Na fila ({0:0.0}%)", i.Percent) : T("Na fila"),
+        DownloadStatus.Error => i.Error ?? T("Erro"),
+        _ => i.Percent > 0 ? F("Parado ({0:0.0}%)", i.Percent) : T("Parado"),
     };
 
     public static Brush Brush(DownloadStatus s) => (Brush)Application.Current.FindResource(s switch
@@ -170,12 +170,12 @@ public static partial class Shell
     {
         try { Process.Start(new ProcessStartInfo(target) { UseShellExecute = true, Arguments = args ?? "" })?.Dispose(); }
         catch (Win32Exception ex) when (ex.NativeErrorCode == 1223) { } // o usuário cancelou o aviso do Windows
-        catch (Exception ex) when (ex is Win32Exception or FileNotFoundException) { Dialogs.Error("Não foi possível abrir: " + ex.Message); }
+        catch (Exception ex) when (ex is Win32Exception or FileNotFoundException) { Dialogs.Error(F("Não foi possível abrir: {0}", ex.Message)); }
     }
 
     public static bool OpenFile(DownloadItem item)
     {
-        if (!File.Exists(item.FullPath)) { Dialogs.Error("O arquivo não está mais na pasta:\n" + item.FullPath); return false; }
+        if (!File.Exists(item.FullPath)) { Dialogs.Error(F("O arquivo não está mais na pasta:\n{0}", item.FullPath)); return false; }
         Open(item.FullPath);
         return true;
     }
@@ -189,7 +189,7 @@ public static partial class Shell
     {
         if (File.Exists(item.FullPath)) Open("explorer.exe", $"/select,\"{item.FullPath}\"");
         else if (Directory.Exists(item.Folder)) Open("explorer.exe", $"\"{item.Folder}\"");
-        else Dialogs.Error("A pasta não existe mais:\n" + item.Folder);
+        else Dialogs.Error(F("A pasta não existe mais:\n{0}", item.Folder));
     }
 
     public static void Power(QueueEndAction action)
@@ -211,7 +211,7 @@ public static partial class Shell
 
     public static string? PickFolder(string? initial, Window owner)
     {
-        var d = new Microsoft.Win32.OpenFolderDialog { Title = "Escolha a pasta" };
+        var d = new Microsoft.Win32.OpenFolderDialog { Title = T("Escolha a pasta") };
         if (Directory.Exists(initial)) d.InitialDirectory = initial;
         return d.ShowDialog(owner) == true ? d.FolderName : null;
     }
@@ -228,6 +228,6 @@ public static partial class Shell
     public static void Copy(string text)
     {
         try { Clipboard.SetDataObject(text, true); }
-        catch (COMException) { Dialogs.Error("A área de transferência está em uso. Tente de novo."); }
+        catch (COMException) { Dialogs.Error(T("A área de transferência está em uso. Tente de novo.")); }
     }
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html>
 <meta charset="utf-8">
 <style>
   body { width: 310px; margin: 0; font: 13px "Segoe UI", sans-serif; color: #1f2733; background: #f4f6f9; }
@@ -12,12 +12,12 @@
   button.primary { background: #1766c9; border-color: #1766c9; color: #fff; } button.primary:hover { background: #0f55ad; } button:focus-visible { outline: 2px solid #1766c9; outline-offset: 2px; }
   .row { display: flex; gap: 8px; margin-top: 14px; } .row button { flex: 1; } #none { color: #5c6675; margin: 0; }
 </style>
-<header><img src="icons/48.png" alt=""><div><h1>Mestre Download Manager</h1><div id="state">Verificando...</div></div></header>
+<header><img src="icons/48.png" alt=""><div><h1>Mestre Download Manager</h1><div id="state" data-text="checking"></div></div></header>
 <main>
-  <label><input type="checkbox" id="enabled"> Pegar downloads automaticamente</label>
-  <h2>Vídeos e áudios nesta página</h2>
-  <ul id="list"></ul><p id="none">Nenhum encontrado. Dê play no vídeo e abra de novo.</p>
-  <div class="row"><button id="batch">Baixar links</button><button id="open">Abrir o MDM</button></div>
+  <label><input type="checkbox" id="enabled"> <span data-text="autoCapture"></span></label>
+  <h2 data-text="mediaTitle"></h2>
+  <ul id="list"></ul><p id="none" data-text="mediaNone"></p>
+  <div class="row"><button id="batch" data-text="downloadLinks"></button><button id="open" data-text="openApp"></button></div>
 </main>
 <script src="popup.js"></script>
 </html>

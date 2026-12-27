@@ -1,0 +1,101 @@
+{
+  "description": {
+    "message": "Envia os downloads do navegador para o Mestre Download Manager."
+  },
+  "checking": {
+    "message": "Verificando..."
+  },
+  "autoCapture": {
+    "message": "Pegar downloads automaticamente"
+  },
+  "mediaTitle": {
+    "message": "Vídeos e áudios nesta página"
+  },
+  "mediaNone": {
+    "message": "Nenhum encontrado. Dê play no vídeo e abra de novo."
+  },
+  "downloadLinks": {
+    "message": "Baixar links"
+  },
+  "openApp": {
+    "message": "Abrir o MDM"
+  },
+  "notInstalled": {
+    "message": "Programa não encontrado neste computador"
+  },
+  "captureOff": {
+    "message": "Captura desligada nas opções do MDM"
+  },
+  "connected": {
+    "message": "Conectado"
+  },
+  "ready": {
+    "message": "Pronto (o MDM abre sozinho quando precisar)"
+  },
+  "video": {
+    "message": "Vídeo"
+  },
+  "audio": {
+    "message": "Áudio"
+  },
+  "upTo": {
+    "message": "até $1"
+  },
+  "download": {
+    "message": "Baixar"
+  },
+  "sent": {
+    "message": "Enviado"
+  },
+  "failed": {
+    "message": "Falhou"
+  },
+  "downloadVideo": {
+    "message": "Baixar vídeo"
+  },
+  "hide": {
+    "message": "Esconder"
+  },
+  "chooseQuality": {
+    "message": "Escolha a qualidade"
+  },
+  "sending": {
+    "message": "Enviando..."
+  },
+  "sentToApp": {
+    "message": "Enviado ao MDM"
+  },
+  "sendFailed": {
+    "message": "Não foi possível enviar"
+  },
+  "linkRefused": {
+    "message": "O MDM não aceitou este link."
+  },
+  "noContact": {
+    "message": "Não consegui falar com o MDM. Verifique se o programa está instalado."
+  },
+  "noLinks": {
+    "message": "Nenhum link encontrado."
+  },
+  "linksRefused": {
+    "message": "O MDM não aceitou os links."
+  },
+  "menuLink": {
+    "message": "Baixar link com o MDM"
+  },
+  "menuMedia": {
+    "message": "Baixar com o MDM"
+  },
+  "menuSelection": {
+    "message": "Baixar links selecionados com o MDM"
+  },
+  "menuPage": {
+    "message": "Baixar todos os links com o MDM"
+  },
+  "notAFile": {
+    "message": "Este link não é de um arquivo."
+  },
+  "pageVideo": {
+    "message": "Este vídeo é montado pela página. Use o botão \"Baixar vídeo\" sobre ele ou o ícone do MDM."
+  }
+}

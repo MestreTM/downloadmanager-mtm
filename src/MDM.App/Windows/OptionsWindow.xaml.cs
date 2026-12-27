@@ -35,7 +35,7 @@ public partial class OptionsWindow : Window
             Brush B(string k) => ThemeService.Brush(p[k]);
             return new(key, name, B("Bg"), B("Panel"), B("Line"), B("Text"), B("Muted"), B("Accent"), B("Selected"));
         }
-        ThemeList.ItemsSource = Themes.All.Select(t => Card(t.Key, t.Name)).Prepend(Card(Themes.Auto, "Automático")).ToList();
+        ThemeList.ItemsSource = Themes.All.Select(t => Card(t.Key, T(t.Name))).Prepend(Card(Themes.Auto, T("Automático"))).ToList();
         ThemeList.SelectedItem = ThemeList.Items.Cast<ThemeCard>().FirstOrDefault(c => c.Key == S.Theme) ?? ThemeList.Items[1];
         ShowAccents(Themes.ParseColor(S.AccentColor));
         // A prévia vale para o programa todo; fechar sem salvar desfaz.
@@ -54,6 +54,8 @@ public partial class OptionsWindow : Window
         CompleteBox.IsChecked = S.ShowCompleteDialog;
         SoundBox.IsChecked = S.PlaySounds;
         UpdateBox.SelectedIndex = (int)S.Updates;
+        LanguageBox.ItemsSource = Lang.All.Select(l => l.Name).Prepend(T("Automático (idioma do Windows)")).ToList();
+        LanguageBox.SelectedIndex = Array.FindIndex(Lang.All, l => l.Code == S.Language) + 1;
 
         CaptureBox.IsChecked = S.BrowserCapture;
         VideoBox.IsChecked = S.BrowserVideoPanel;
@@ -86,8 +88,8 @@ public partial class OptionsWindow : Window
     {
         var theme = Themes.Find(((ThemeCard)ThemeList.SelectedItem).Key, ThemeService.WindowsDark);
         // As cores aparecem como vão ficar: num tema escuro elas são clareadas.
-        var choices = Themes.Accents.Select(a => new AccentChoice(a.Name, a.Color, ThemeService.Brush(theme.Palette(a.Color)["Accent"])))
-            .Prepend(new AccentChoice("Padrão do tema", null, ThemeService.Brush(theme.Palette()["Accent"]))).ToList();
+        var choices = Themes.Accents.Select(a => new AccentChoice(T(a.Name), a.Color, ThemeService.Brush(theme.Palette(a.Color)["Accent"])))
+            .Prepend(new AccentChoice(T("Padrão do tema"), null, ThemeService.Brush(theme.Palette()["Accent"]))).ToList();
         AccentList.ItemsSource = choices;
         AccentList.SelectedItem = choices.Find(c => c.Color == selected) ?? choices[0];
         AccentName.Text = ((AccentChoice)AccentList.SelectedItem).Name;
@@ -115,7 +117,7 @@ public partial class OptionsWindow : Window
         TempClean.IsEnabled = false;
         if (string.IsNullOrEmpty(S.TempFolder)) return;
         var (used, leftover) = await Task.Run(App.Manager.TempUsage);
-        TempInfo.Text = used == 0 ? "Nada na pasta temporária agora." : $"Em uso: {Format.Size(used)}" + (leftover > 0 ? $", sendo {Format.Size(leftover)} de sobras de downloads que saíram da lista." : ".");
+        TempInfo.Text = used == 0 ? T("Nada na pasta temporária agora.") : leftover > 0 ? F("Em uso: {0}, sendo {1} de sobras de downloads que saíram da lista.", Format.Size(used), Format.Size(leftover)) : F("Em uso: {0}.", Format.Size(used));
         TempClean.IsEnabled = leftover > 0;
     }
 
@@ -129,7 +131,7 @@ public partial class OptionsWindow : Window
     /// <summary>Testa gravando: uma pasta pode existir e não aceitar arquivos.</summary>
     private static string? CheckFolder(string folder)
     {
-        if (!Path.IsPathFullyQualified(folder)) return "Informe o caminho completo, como D:\\Temporarios.";
+        if (!Path.IsPathFullyQualified(folder)) return T("Informe o caminho completo, como D:\\Temporarios.");
         try
         {
             Directory.CreateDirectory(folder);
@@ -137,9 +139,9 @@ public partial class OptionsWindow : Window
             using (File.Create(probe, 1, FileOptions.DeleteOnClose)) { }
             return null;
         }
-        catch (DirectoryNotFoundException) { return "A pasta não existe e não pôde ser criada. Verifique se o disco está conectado."; }
-        catch (UnauthorizedAccessException) { return "O Windows não permite gravar nesta pasta."; }
-        catch (Exception ex) when (ex is IOException or ArgumentException or NotSupportedException) { return "O caminho não é válido ou o disco não aceita gravação."; }
+        catch (DirectoryNotFoundException) { return T("A pasta não existe e não pôde ser criada. Verifique se o disco está conectado."); }
+        catch (UnauthorizedAccessException) { return T("O Windows não permite gravar nesta pasta."); }
+        catch (Exception ex) when (ex is IOException or ArgumentException or NotSupportedException) { return T("O caminho não é válido ou o disco não aceita gravação."); }
     }
 
     private static List<string> ParseExtensions(string text) =>
@@ -171,9 +173,9 @@ public partial class OptionsWindow : Window
 
     private void OnAddCategory(object sender, RoutedEventArgs e)
     {
-        if (Dialogs.Prompt(this, "Nova categoria", "Nome da categoria:", "") is not { } name) return;
+        if (Dialogs.Prompt(this, T("Nova categoria"), T("Nome da categoria:"), "") is not { } name) return;
         name = FileNames.Sanitize(name);
-        if (_categories.Any(c => c.Name.Equals(name, StringComparison.CurrentCultureIgnoreCase))) { Dialogs.Error("Já existe uma categoria com esse nome."); return; }
+        if (_categories.Any(c => c.Name.Equals(name, StringComparison.CurrentCultureIgnoreCase) || c.Display.Equals(name, StringComparison.CurrentCultureIgnoreCase))) { Dialogs.Error(T("Já existe uma categoria com esse nome.")); return; }
         _categories.Add(new Category { Name = name, Folder = Path.Combine(_categories.First(c => c.Name == Settings.General).Folder, name) });
         CategoryList.Items.Refresh();
         CategoryList.SelectedIndex = _categories.Count - 1;
@@ -181,7 +183,7 @@ public partial class OptionsWindow : Window
 
     private void OnRemoveCategory(object sender, RoutedEventArgs e)
     {
-        if (_category is not { } c || !Dialogs.Confirm($"Excluir a categoria \"{c.Name}\"?\nA pasta e os arquivos dela não são apagados.")) return;
+        if (_category is not { } c || !Dialogs.Confirm(F("Excluir a categoria \"{0}\"?\nA pasta e os arquivos dela não são apagados.", c.Display))) return;
         _category = null;
         _categories.Remove(c);
         CategoryList.Items.Refresh();
@@ -195,21 +197,21 @@ public partial class OptionsWindow : Window
     private static bool Number(TextBox box, string label, int min, int max, out int value)
     {
         if (int.TryParse(box.Text.Trim(), out value) && value >= min && value <= max) return true;
-        Dialogs.Error($"{label}: informe um número de {min} a {max}.");
+        Dialogs.Error(F("{0}: informe um número de {1} a {2}.", label, min, max));
         return false;
     }
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
         StoreCategory();
-        if (!Number(MinBox, "Tamanho mínimo", 0, 10_000_000, out var min) || !Number(RetryBox, "Tentativas", 0, 100, out var retries)
-            || !Number(TimeoutBox, "Tempo limite", 5, 300, out var timeout) || !Number(LimitBox, "Limite de velocidade", 1, 10_000_000, out var limit)
-            || !Number(ProxyPort, "Porta do proxy", 1, 65535, out var port)) return;
-        if (_categories.Find(c => c.Folder.Length == 0 || !Path.IsPathFullyQualified(c.Folder)) is { } bad) { Dialogs.Error($"A pasta da categoria \"{bad.Name}\" não é válida."); return; }
-        if (ProxyManual.IsChecked == true && Uri.CheckHostName(ProxyHost.Text.Trim()) == UriHostNameType.Unknown) { Dialogs.Error("Informe o endereço do proxy."); return; }
+        if (!Number(MinBox, T("Tamanho mínimo"), 0, 10_000_000, out var min) || !Number(RetryBox, T("Tentativas"), 0, 100, out var retries)
+            || !Number(TimeoutBox, T("Tempo limite"), 5, 300, out var timeout) || !Number(LimitBox, T("Limite de velocidade"), 1, 10_000_000, out var limit)
+            || !Number(ProxyPort, T("Porta do proxy"), 1, 65535, out var port)) return;
+        if (_categories.Find(c => c.Folder.Length == 0 || !Path.IsPathFullyQualified(c.Folder)) is { } bad) { Dialogs.Error(F("A pasta da categoria \"{0}\" não é válida.", bad.Display)); return; }
+        if (ProxyManual.IsChecked == true && Uri.CheckHostName(ProxyHost.Text.Trim()) == UriHostNameType.Unknown) { Dialogs.Error(T("Informe o endereço do proxy.")); return; }
 
         var temp = TempOn.IsChecked == true ? TempBox.Text.Trim() : null;
-        if (temp is not null && CheckFolder(temp) is { } problem) { Dialogs.Error($"Não é possível usar esta pasta temporária.\n\n{problem}"); return; }
+        if (temp is not null && CheckFolder(temp) is { } problem) { Dialogs.Error(F("Não é possível usar esta pasta temporária.\n\n{0}", problem)); return; }
 
         S.TempFolder = temp;
         S.Theme = ((ThemeCard)ThemeList.SelectedItem).Key;
@@ -239,10 +241,12 @@ public partial class OptionsWindow : Window
         S.ProxyPort = port;
         S.ProxyUser = ProxyUser.Text.Trim();
         S.ProxyPassword = ProxyPass.Password;
+        S.Language = LanguageBox.SelectedIndex > 0 ? Lang.All[LanguageBox.SelectedIndex - 1].Code : Lang.Auto;
         App.Manager.SaveSettings();
         App.ApplySettings();
         _saved = true;
         ThemeService.Apply(S);
         Close();
+        if (Lang.Resolve(S.Language) != Lang.Current && Dialogs.Confirm(T("O idioma muda quando o MDM é reaberto. Reabrir agora?"))) App.Current.Restart();
     }
 }

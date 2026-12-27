@@ -5,6 +5,7 @@
   const dismissed = new WeakMap();  // <video> → endereço que o usuário escondeu
   const cache = new WeakMap();
 
+  const t = key => chrome.i18n.getMessage(key);
   const sourceOf = v => v.currentSrc || v.src;
   const bigEnough = v => { const r = v.getBoundingClientRect(); return r.width >= 200 && r.height >= 110; };
   const visible = v => {
@@ -92,16 +93,16 @@
 
   // ---------- Textos ----------
 
-  const size = b => b >= 1073741824 ? (b / 1073741824).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' GB' : b > 0 ? (b / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: b < 104857600 ? 1 : 0 }) + ' MB' : '';
+  const size = b => b >= 1073741824 ? (b / 1073741824).toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' GB' : b > 0 ? (b / 1048576).toLocaleString(undefined, { maximumFractionDigits: b < 104857600 ? 1 : 0 }) + ' MB' : '';
   const clock = s => { s = Math.round(s); return (s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') : Math.floor(s / 60)) + ':' + String(s % 60).padStart(2, '0'); };
 
   /** Cada linha do menu: qualidade à esquerda, tamanho à direita. */
   function choices(item) {
     if (item.files) return item.files.map(f => ({ label: f.height + 'p', detail: size(f.size), send: f }));
-    if (!item.variants?.length) return [{ label: item.kind === 'hls' ? 'Vídeo' : 'Vídeo ' + item.ext.toUpperCase(), detail: size(item.size), send: item }];
+    if (!item.variants?.length) return [{ label: t('video') + (item.kind === 'hls' ? '' : ' ' + item.ext.toUpperCase()), detail: size(item.size), send: item }];
     return item.variants.map(q => {
       const p = Math.min(q.width, q.height);
-      const rate = (q.bandwidth / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' Mbps';
+      const rate = (q.bandwidth / 1e6).toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' Mbps';
       return { label: p ? p + 'p' : rate, detail: q.size > 0 ? '≈ ' + size(q.size) : p ? rate : '', send: { url: item.url, ext: item.ext, size: -1, variantUrl: q.url } };
     });
   }
@@ -134,8 +135,10 @@
       .menu{margin-top:4px;min-width:190px;max-height:260px;overflow:auto;background:#fff;border-radius:6px;box-shadow:0 3px 12px rgba(0,0,0,.35);font:13px "Segoe UI",sans-serif;color:#1f2733}
       .menu[hidden]{display:none} .menu button{display:flex;justify-content:space-between;gap:18px;width:100%;color:#1f2733} .menu button:hover{background:#e7f0fb} .menu button:focus-visible{outline-color:#1766c9}
       .menu b{font-weight:600} .menu span{color:#5b6675} .menu div{padding:7px 11px 5px;color:#5b6675;font-size:12px;border-bottom:1px solid #e3e8ee} .menu button+div{border-top:1px solid #e3e8ee}
-    </style><div class="wrap"><div class="bar"><button class="go">⬇ Baixar vídeo</button><button class="x" aria-label="Esconder" title="Esconder">✕</button></div><div class="menu" hidden></div></div>`;
+    </style><div class="wrap"><div class="bar"><button class="go"></button><button class="x">✕</button></div><div class="menu" hidden></div></div>`;
     const panel = { host, go: root.querySelector('.go'), menu: root.querySelector('.menu') };
+    panel.go.textContent = '⬇ ' + t('downloadVideo');
+    root.querySelector('.x').title = root.querySelector('.x').ariaLabel = t('hide');
     panel.go.addEventListener('click', e => { e.stopPropagation(); if (e.isTrusted) choose(video, panel); });
     root.querySelector('.x').addEventListener('click', e => { e.stopPropagation(); dismissed.set(video, sourceOf(video)); place(); });
     document.documentElement.append(host);
@@ -149,7 +152,7 @@
     if (lists.length === 1 && lists[0].length === 1) { send(video, panel, lists[0][0].send); return; }
     panel.menu.replaceChildren(...items.flatMap((item, i) => {
       const head = document.createElement('div');
-      head.textContent = (items.length > 1 ? `Vídeo ${i + 1}` : 'Escolha a qualidade') + (item.duration > 0 ? ' · ' + clock(item.duration) : '');
+      head.textContent = (items.length > 1 ? `${t('video')} ${i + 1}` : t('chooseQuality')) + (item.duration > 0 ? ' · ' + clock(item.duration) : '');
       return [head, ...lists[i].map(c => {
         const b = document.createElement('button'), label = document.createElement('b'), detail = document.createElement('span');
         label.textContent = c.label;
@@ -165,10 +168,10 @@
 
   async function send(video, { go, menu }, m) {
     menu.hidden = true;
-    go.textContent = 'Enviando...';
+    go.textContent = t('sending');
     const ok = await chrome.runtime.sendMessage({ type: 'download-media', url: m.url, ext: m.ext, size: m.size, variantUrl: m.variantUrl, title: titleOf(video) }).catch(() => false);
-    go.textContent = ok ? '✓ Enviado ao MDM' : 'Não foi possível enviar';
-    setTimeout(() => { go.textContent = '⬇ Baixar vídeo'; }, 2500);
+    go.textContent = ok ? '✓ ' + t('sentToApp') : t('sendFailed');
+    setTimeout(() => { go.textContent = '⬇ ' + t('downloadVideo'); }, 2500);
   }
 
   function place() {

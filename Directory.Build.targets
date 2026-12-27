@@ -3,5 +3,7 @@
   <ItemGroup>
     <Using Include="System.IO" />
     <Using Include="System.Net.Http" />
+    <!-- T, F e N: tradução dos textos. -->
+    <Using Include="Mdm.Core.Tr" Static="true" />
   </ItemGroup>
 </Project>

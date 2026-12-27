@@ -17,6 +17,7 @@ public partial class App : Application
     private readonly CancellationTokenSource _ipcStop = new();
     private readonly Dictionary<Guid, ProgressWindow> _progress = [];
     private bool _exiting;
+    private string? _restart;
     public bool Exiting => _exiting;
 
     public static DownloadManager Manager { get; private set; } = null!;
@@ -66,13 +67,15 @@ public partial class App : Application
         {
             Log.Write("Erro na interface: " + ex.Exception);
             ex.Handled = true;
-            var text = "Ocorreu um erro inesperado, mas o programa continua funcionando.\n\n" + ex.Exception.Message;
+            var text = F("Ocorreu um erro inesperado, mas o programa continua funcionando.\n\n{0}", ex.Exception.Message);
             // Uma falha ao mostrar o aviso encerraria o programa.
             try { Dialogs.Error(text); }
             catch (Exception second) { Log.Write("Aviso: " + second); MessageBox.Show(text, "Mestre Download Manager", MessageBoxButton.OK, MessageBoxImage.Warning); }
         };
         TaskScheduler.UnobservedTaskException += (_, ex) => { Log.Write("Tarefa: " + ex.Exception); ex.SetObserved(); };
 
+        // Antes do gerenciador: na primeira execução ele cria as pastas das categorias já no idioma certo.
+        Lang.Use(JsonStore.Load<Settings>(AppPaths.Settings).Language);
         Manager = new DownloadManager();
         if (!File.Exists(AppPaths.Settings)) Manager.SaveSettings();
         ApplySettings();
@@ -133,7 +136,7 @@ public partial class App : Application
                 var valid = items.Where(i => DownloadManager.IsSupportedUrl(i.Url)).Take(5000).ToList();
                 Dispatcher.BeginInvoke(() => Shell.ShowInFront(new BatchWindow(valid)));
                 break;
-            default: reply.Ok = false; reply.Error = "Pedido não reconhecido"; break;
+            default: reply.Ok = false; reply.Error = T("Pedido não reconhecido"); break;
         }
         return reply;
     }
@@ -163,7 +166,7 @@ public partial class App : Application
     {
         var item = NewItem(d);
         var existing = Manager.Items.FirstOrDefault(i => i.Url == item.Url && i.Status != DownloadStatus.Completed && (d.VariantUrl is null || d.VariantUrl == (i.VariantUrl ?? i.WantedVariant)));
-        if (existing is not null && Dialogs.Confirm($"Este link já está na lista:\n{existing.FileName}\n\nContinuar o download existente? (Não = baixar outra cópia)"))
+        if (existing is not null && Dialogs.Confirm(F("Este link já está na lista:\n{0}\n\nContinuar o download existente? (Não = baixar outra cópia)", existing.FileName)))
         {
             StartWithWindow(existing);
             return;
@@ -213,17 +216,17 @@ public partial class App : Application
             if (open) Shell.OpenFile(item);
             if (end != QueueEndAction.None) RunEndAction(end);
             else if (!inQueue && !open && Manager.Settings.ShowCompleteDialog) Shell.ShowInFront(new CompleteWindow(item));
-            else if (!MainView.IsVisible) Balloon("Download concluído", item.FileName);
+            else if (!MainView.IsVisible) Balloon(T("Download concluído"), item.FileName);
         }
         else if (item is { Status: DownloadStatus.Error, AuthRequired: true } && !inQueue) Shell.ShowInFront(new LoginPromptWindow(item));
-        else if (window is null && !MainView.IsVisible) Balloon("O download falhou", $"{item.FileName}\n{item.Error}");
+        else if (window is null && !MainView.IsVisible) Balloon(T("O download falhou"), $"{item.FileName}\n{item.Error}");
     }
 
     private void OnQueueFinished(DownloadQueue queue)
     {
         if (_exiting) return;
         if (Manager.Settings.PlaySounds) SystemSounds.Asterisk.Play();
-        Balloon("Fila concluída", $"A fila \"{queue.Name}\" terminou.");
+        Balloon(T("Fila concluída"), F("A fila \"{0}\" terminou.", queue.Display));
         RunEndAction(queue.EndAction);
     }
 
@@ -238,17 +241,17 @@ public partial class App : Application
     {
         using var stream = GetResourceStream(new Uri("pack://application:,,,/Assets/mdm.ico")).Stream;
         var menu = new WinForms.ContextMenuStrip();
-        menu.Items.Add("Abrir o MDM", null, (_, _) => ShowMain()).Font = new System.Drawing.Font(menu.Font, System.Drawing.FontStyle.Bold);
-        menu.Items.Add("Adicionar URL...", null, (_, _) => MainView.AddUrl());
+        menu.Items.Add(T("Abrir o MDM"), null, (_, _) => ShowMain()).Font = new System.Drawing.Font(menu.Font, System.Drawing.FontStyle.Bold);
+        menu.Items.Add(T("Adicionar URL..."), null, (_, _) => MainView.AddUrl());
         menu.Items.Add(new WinForms.ToolStripSeparator());
-        var limit = new WinForms.ToolStripMenuItem("Limitar velocidade", null, (_, _) => MainView.ToggleLimit());
-        var clip = new WinForms.ToolStripMenuItem("Monitorar links copiados", null, (_, _) => { Manager.Settings.MonitorClipboard ^= true; Manager.SaveSettings(); });
+        var limit = new WinForms.ToolStripMenuItem(T("Limitar velocidade"), null, (_, _) => MainView.ToggleLimit());
+        var clip = new WinForms.ToolStripMenuItem(T("Monitorar links copiados"), null, (_, _) => { Manager.Settings.MonitorClipboard ^= true; Manager.SaveSettings(); });
         menu.Items.Add(limit);
         menu.Items.Add(clip);
-        menu.Items.Add("Parar todos os downloads", null, (_, _) => _ = Manager.StopAllAsync());
+        menu.Items.Add(T("Parar todos os downloads"), null, (_, _) => _ = Manager.StopAllAsync());
         menu.Items.Add(new WinForms.ToolStripSeparator());
-        menu.Items.Add("Procurar atualizações...", null, (_, _) => ShowUpdate());
-        menu.Items.Add("Sair", null, (_, _) => ExitAsync());
+        menu.Items.Add(T("Procurar atualizações..."), null, (_, _) => ShowUpdate());
+        menu.Items.Add(T("Sair"), null, (_, _) => ExitAsync());
         menu.Opening += (_, _) => { ThemeService.PaintTray(menu); limit.Checked = Manager.Settings.SpeedLimitEnabled; clip.Checked = Manager.Settings.MonitorClipboard; };
         _tray = new WinForms.NotifyIcon { Icon = new System.Drawing.Icon(stream, WinForms.SystemInformation.SmallIconSize), Text = "Mestre Download Manager", ContextMenuStrip = menu, Visible = true };
         _tray.MouseClick += (_, e) => { if (e.Button == WinForms.MouseButtons.Left) ShowMain(); };
@@ -281,6 +284,14 @@ public partial class App : Application
         MainView.Activate();
     }
 
+    /// <summary>Fecha e abre de novo, continuando os downloads que estavam andando.</summary>
+    public void Restart()
+    {
+        UpdateService.RememberActive();
+        _restart = MainView.IsVisible ? "" : "--background";
+        ExitAsync();
+    }
+
     public async void ExitAsync()
     {
         if (_exiting) return;
@@ -291,6 +302,13 @@ public partial class App : Application
         _tray = null;
         _ipcStop.Cancel();
         await Manager.ShutdownAsync();
+        if (_restart is not null)
+        {
+            // Sem o mutex, a nova instância não se confunde com uma segunda cópia.
+            _mutex?.Dispose();
+            try { System.Diagnostics.Process.Start(Environment.ProcessPath!, _restart)?.Dispose(); }
+            catch (System.ComponentModel.Win32Exception ex) { Log.Write("Reabrir: " + ex.Message); }
+        }
         Shutdown();
     }
 

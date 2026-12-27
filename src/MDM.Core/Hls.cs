@@ -31,7 +31,7 @@ internal static partial class Hls
 
     private static string[] Lines(string text)
     {
-        if (!text.TrimStart('\uFEFF', ' ', '\r', '\n').StartsWith("#EXTM3U", StringComparison.Ordinal)) throw new DownloadException("A lista de vídeo recebida não é válida");
+        if (!text.TrimStart('\uFEFF', ' ', '\r', '\n').StartsWith("#EXTM3U", StringComparison.Ordinal)) throw new DownloadException(T("A lista de vídeo recebida não é válida"));
         return text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     }
 
@@ -57,10 +57,10 @@ internal static partial class Hls
             // O lado menor dá nome à qualidade: um vídeo em pé de 1080x1920 é 1080p.
             int? height = a.GetValueOrDefault("RESOLUTION")?.Split('x') is [var w, var h] && int.TryParse(w, out var width) && int.TryParse(h, out var tall) ? Math.Min(width, tall) : null;
             _ = long.TryParse(a.GetValueOrDefault("AVERAGE-BANDWIDTH"), out var average);
-            var rate = (bandwidth / 1_000_000.0).ToString("0.0", CultureInfo.GetCultureInfo("pt-BR")) + " Mbps";
+            var rate = (bandwidth / 1_000_000.0).ToString("0.0", CultureInfo.CurrentCulture) + " Mbps";
             variants.Add((new(height is null ? rate : $"{height}p ({rate})", url, bandwidth, sound == url ? null : sound) { AverageBandwidth = average }, a.GetValueOrDefault("CODECS")?.Contains("mp4a") != false));
         }
-        if (variants.Count == 0) throw new DownloadException("Nenhuma qualidade de vídeo encontrada");
+        if (variants.Count == 0) throw new DownloadException(T("Nenhuma qualidade de vídeo encontrada"));
         // A mesma imagem pode aparecer com vários áudios: AAC toca em qualquer lugar, AC-3 não.
         return [.. variants.OrderByDescending(v => v.Aac).Select(v => v.Variant).DistinctBy(v => v.Url).OrderByDescending(v => v.Bandwidth)];
     }
@@ -72,7 +72,7 @@ internal static partial class Hls
     public static List<HlsPart> ParseMedia(string text, Uri baseUri)
     {
         var lines = Lines(text);
-        if (!lines.Contains("#EXT-X-ENDLIST")) throw new DownloadException("Este vídeo é uma transmissão ao vivo e não pode ser baixado");
+        if (!lines.Contains("#EXT-X-ENDLIST")) throw new DownloadException(T("Este vídeo é uma transmissão ao vivo e não pode ser baixado"));
         var parts = new List<HlsPart>();
         long sequence = 0, nextOffset = 0;
         var group = 0;
@@ -92,7 +92,7 @@ internal static partial class Hls
                 var method = a.GetValueOrDefault("METHOD");
                 if (method == "NONE") { key = null; explicitIv = null; continue; }
                 if (method != "AES-128" || a.GetValueOrDefault("KEYFORMAT", "identity") != "identity" || !a.TryGetValue("URI", out var keyUri))
-                    throw new DownloadException("Este vídeo é protegido por DRM e não pode ser baixado");
+                    throw new DownloadException(T("Este vídeo é protegido por DRM e não pode ser baixado"));
                 key = new Uri(baseUri, keyUri);
                 explicitIv = a.TryGetValue("IV", out var iv) ? Convert.FromHexString(iv[2..].PadLeft(32, '0')) : null;
             }
@@ -122,7 +122,7 @@ internal static partial class Hls
                 sequence++;
             }
         }
-        if (parts.All(p => p.IsInit)) throw new DownloadException("A lista de vídeo está vazia");
+        if (parts.All(p => p.IsInit)) throw new DownloadException(T("A lista de vídeo está vazia"));
         return parts;
     }
 
@@ -164,7 +164,7 @@ internal sealed class HlsDownloader(DownloadItem item, DownloadManager manager, 
             manager.ApplyServerName(item, FileNames.Sanitize(stem + real));
             manager.PreparePartFile(item);
         }
-        else if (item.PartsTotal > 0 && item.PartsTotal != parts.Count) throw new DownloadException("O vídeo mudou no servidor. Use \"Baixar novamente\" para recomeçar");
+        else if (item.PartsTotal > 0 && item.PartsTotal != parts.Count) throw new DownloadException(T("O vídeo mudou no servidor. Use \"Baixar novamente\" para recomeçar"));
 
         var dir = item.PartPath + "s";
         try { Directory.CreateDirectory(dir); }
@@ -217,7 +217,7 @@ internal sealed class HlsDownloader(DownloadItem item, DownloadManager manager, 
                             aes.Key = key;
                             data = aes.DecryptCbc(data, part.Iv ?? new byte[16]);
                         }
-                        catch (CryptographicException ex) { throw new DownloadException("Não foi possível decodificar o vídeo (chave inválida)", ex); }
+                        catch (CryptographicException ex) { throw new DownloadException(T("Não foi possível decodificar o vídeo (chave inválida)"), ex); }
                     }
 
                     try

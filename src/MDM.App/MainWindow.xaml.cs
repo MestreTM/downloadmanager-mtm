@@ -95,7 +95,7 @@ public partial class MainWindow : Window
         {
             var found = UpdateService.Phase is UpdatePhase.Available or UpdatePhase.Downloading or UpdatePhase.Ready or UpdatePhase.Installing;
             UpdateButton.Visibility = found ? Visibility.Visible : Visibility.Collapsed;
-            if (found) UpdateButton.Content = $"Atualizar para {UpdateService.Info!.Version}";
+            if (found) UpdateButton.Content = F("Atualizar para {0}", UpdateService.Info!.Version);
         };
         ThemeService.Changed += () => { foreach (var row in _rows) row.Refresh(); };
         _view = CollectionViewSource.GetDefaultView(_rows);
@@ -168,8 +168,8 @@ public partial class MainWindow : Window
             active++;
             speed += r.Item.Speed;
         }
-        StatusLeft.Text = $"{_rows.Count} {(_rows.Count == 1 ? "download" : "downloads")}   •   {active} em andamento" + (active > 0 && speed >= 1 ? $"   •   {Format.Speed(speed)}" : "");
-        App.Current.SetTrayText(active > 0 ? $"MDM: {active} em andamento {Format.Speed(speed)}" : "Mestre Download Manager");
+        StatusLeft.Text = (_rows.Count == 1 ? T("1 download") : F("{0} downloads", _rows.Count)) + "   •   " + F("{0} em andamento", active) + (active > 0 && speed >= 1 ? $"   •   {Format.Speed(speed)}" : "");
+        App.Current.SetTrayText(active > 0 ? $"MDM: {F("{0} em andamento", active)} {Format.Speed(speed)}" : "Mestre Download Manager");
     }
 
     private int CompareRows(object? x, object? y)
@@ -261,9 +261,9 @@ public partial class MainWindow : Window
             m.Click += (_, _) => { foreach (var i in Selected.Where(i => i.Status != DownloadStatus.Completed)) M.SetQueue(i, id); };
             QueueMenu.Items.Add(m);
         }
-        foreach (var q in M.Queues) Entry(q.Name, q.Id);
+        foreach (var q in M.Queues) Entry(q.Display, q.Id);
         QueueMenu.Items.Add(new Separator());
-        Entry("Nenhuma", null);
+        Entry(T("Nenhuma"), null);
     }
 
     // ---------- Categorias ----------
@@ -291,7 +291,7 @@ public partial class MainWindow : Window
             return node;
         }
 
-        var all = Node(Tree, "\uE896", "IconBlue", new("Todos os downloads", _ => true));
+        var all = Node(Tree, "\uE896", "IconBlue", new(T("Todos os downloads"), _ => true));
         foreach (var c in M.Settings.Categories)
         {
             var (glyph, color) = c.Name switch
@@ -299,11 +299,11 @@ public partial class MainWindow : Window
                 "Compactados" => ("\uF012", "IconGold"), "Documentos" => ("\uE8A5", "IconIndigo"), "Músicas" => ("\uE8D6", "IconMagenta"),
                 "Programas" => ("\uECAA", "IconTeal"), "Vídeos" => ("\uE714", "IconRed"), Settings.General => ("\uE7C3", "IconGray"), _ => ("\uE8B7", "IconGold"),
             };
-            Node(all, glyph, color, new(c.Name, i => i.Category == c.Name));
+            Node(all, glyph, color, new(c.Display, i => i.Category == c.Name));
         }
-        Node(Tree, "\uE916", "IconOrange", new("Não concluídos", i => i.Status != DownloadStatus.Completed));
-        Node(Tree, "\uE930", "IconGreen", new("Concluídos", i => i.Status == DownloadStatus.Completed));
-        foreach (var q in M.Queues) Node(Tree, q.Running ? "\uE768" : "\uE8FD", q.Running ? "IconGreen" : "IconPurple", new(q.Name, i => i.QueueId == q.Id && i.Status != DownloadStatus.Completed, q.Id));
+        Node(Tree, "\uE916", "IconOrange", new(T("Não concluídos"), i => i.Status != DownloadStatus.Completed));
+        Node(Tree, "\uE930", "IconGreen", new(T("Concluídos"), i => i.Status == DownloadStatus.Completed));
+        foreach (var q in M.Queues) Node(Tree, q.Running ? "\uE768" : "\uE8FD", q.Running ? "IconGreen" : "IconPurple", new(q.Display, i => i.QueueId == q.Id && i.Status != DownloadStatus.Completed, q.Id));
 
         var node = _nodes.FirstOrDefault(n => n.Filter.Title == selected).Node ?? _nodes[0].Node;
         node.IsSelected = true;
@@ -334,21 +334,21 @@ public partial class MainWindow : Window
     {
         Empty.Visibility = _view.IsEmpty ? Visibility.Visible : Visibility.Collapsed;
         var searching = Search.Text.Length > 0;
-        EmptyTitle.Text = searching ? "Nada encontrado" : "Nenhum download aqui";
-        EmptyText.Text = searching ? "Tente outra palavra ou escolha \"Todos os downloads\"." : "Clique em \"Adicionar URL\", arraste um link para cá ou baixe pelo navegador.";
+        EmptyTitle.Text = searching ? T("Nada encontrado") : T("Nenhum download aqui");
+        EmptyText.Text = searching ? T("Tente outra palavra ou escolha \"Todos os downloads\".") : T("Clique em \"Adicionar URL\", arraste um link para cá ou baixe pelo navegador.");
     }
 
     private void OnThemeMenu(object sender, RoutedEventArgs e)
     {
         ThemeMenu.Items.Clear();
-        foreach (var (key, name) in Themes.All.Select(t => (t.Key, t.Name)).Prepend((Themes.Auto, "Automático (igual ao Windows)")))
+        foreach (var (key, name) in Themes.All.Select(t => (t.Key, T(t.Name))).Prepend((Themes.Auto, T("Automático (igual ao Windows)"))))
         {
             var item = new MenuItem { Header = name, IsChecked = M.Settings.Theme == key };
             item.Click += (_, _) => { M.Settings.Theme = key; M.SaveSettings(); ThemeService.Apply(M.Settings); };
             ThemeMenu.Items.Add(item);
         }
         ThemeMenu.Items.Add(new Separator());
-        var more = new MenuItem { Header = "Cor de destaque..." };
+        var more = new MenuItem { Header = T("Cor de destaque...") };
         more.Click += (_, _) => ShowOptions(OptionsWindow.Appearance);
         ThemeMenu.Items.Add(more);
     }
@@ -387,7 +387,7 @@ public partial class MainWindow : Window
     private async void Redownload()
     {
         if (One is not { } i) return;
-        if (i.Status != DownloadStatus.Completed && i.DownloadedBytes > 0 && !Dialogs.Confirm($"Descartar o que já foi baixado de \"{i.FileName}\" e começar do zero?")) return;
+        if (i.Status != DownloadStatus.Completed && i.DownloadedBytes > 0 && !Dialogs.Confirm(F("Descartar o que já foi baixado de \"{0}\" e começar do zero?", i.FileName))) return;
         await M.RestartAsync(i);
         App.Current.ShowProgress(i);
     }
@@ -403,42 +403,42 @@ public partial class MainWindow : Window
 
     private void ClearDone()
     {
-        if (!Dialogs.Confirm("Tirar da lista todos os downloads concluídos?\nOs arquivos continuam no disco.")) return;
+        if (!Dialogs.Confirm(T("Tirar da lista todos os downloads concluídos?\nOs arquivos continuam no disco."))) return;
         foreach (var r in _rows.Where(r => r.Item.Status == DownloadStatus.Completed).ToList()) _ = M.RemoveAsync(r.Item, false);
     }
 
     private void Rename()
     {
-        if (One is not { } i || Dialogs.Prompt(this, "Renomear", "Novo nome do arquivo:", i.FileName) is not { } name) return;
+        if (One is not { } i || Dialogs.Prompt(this, T("Renomear"), T("Novo nome do arquivo:"), i.FileName) is not { } name) return;
         name = FileNames.Sanitize(name);
         if (name == i.FileName) return;
         var target = Path.Combine(i.Folder, name);
         try
         {
-            if (File.Exists(target) && !string.Equals(target, i.FullPath, StringComparison.OrdinalIgnoreCase)) { Dialogs.Error("Já existe um arquivo com esse nome na pasta."); return; }
+            if (File.Exists(target) && !string.Equals(target, i.FullPath, StringComparison.OrdinalIgnoreCase)) { Dialogs.Error(T("Já existe um arquivo com esse nome na pasta.")); return; }
             File.Move(i.FullPath, target);
             i.FileName = name;
             M.MarkDirty();
             OnItemChanged(i);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Dialogs.Error("Não foi possível renomear: " + ex.Message); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Dialogs.Error(F("Não foi possível renomear: {0}", ex.Message)); }
     }
 
     private void Import()
     {
-        var d = new Microsoft.Win32.OpenFileDialog { Title = "Importar links", Filter = "Arquivos de texto|*.txt;*.csv;*.html;*.htm|Todos os arquivos|*.*" };
+        var d = new Microsoft.Win32.OpenFileDialog { Title = T("Importar links"), Filter = T("Arquivos de texto|*.txt;*.csv;*.html;*.htm|Todos os arquivos|*.*") };
         if (d.ShowDialog(this) != true) return;
         try { ShowDialogOf(new BatchWindow([.. BatchWindow.FindUrls(File.ReadAllText(d.FileName)).Select(u => new BrowserDownload { Url = u })])); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Dialogs.Error("Não foi possível ler o arquivo: " + ex.Message); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Dialogs.Error(F("Não foi possível ler o arquivo: {0}", ex.Message)); }
     }
 
     private void Export()
     {
-        var d = new Microsoft.Win32.SaveFileDialog { Title = "Exportar links", FileName = "links.txt", Filter = "Arquivo de texto|*.txt" };
+        var d = new Microsoft.Win32.SaveFileDialog { Title = T("Exportar links"), FileName = "links.txt", Filter = T("Arquivo de texto|*.txt") };
         if (d.ShowDialog(this) != true) return;
         var items = List.SelectedItems.Count > 1 ? Selected : [.. _view.Cast<DownloadRow>().Select(r => r.Item)];
         try { File.WriteAllLines(d.FileName, items.Select(i => i.Url)); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Dialogs.Error("Não foi possível salvar: " + ex.Message); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Dialogs.Error(F("Não foi possível salvar: {0}", ex.Message)); }
     }
 
     private void OnLimitClick(object sender, RoutedEventArgs e) => ToggleLimit();
@@ -454,7 +454,7 @@ public partial class MainWindow : Window
     {
         var s = M.Settings;
         LimitBox.IsChecked = LimitMenu.IsChecked = s.SpeedLimitEnabled;
-        LimitBox.Content = $"Limitar velocidade a {Format.Size(s.SpeedLimitKB * 1024L)}/s";
+        LimitBox.Content = F("Limitar velocidade a {0}/s", Format.Size(s.SpeedLimitKB * 1024L));
     }
 
     // ---------- Arrastar, área de transferência e janela ----------
@@ -515,6 +515,6 @@ public partial class MainWindow : Window
         if (M.Settings.TrayHintShown) return;
         M.Settings.TrayHintShown = true;
         M.SaveSettings();
-        App.Current.Balloon("O MDM continua aberto", "Ele fica perto do relógio para receber os downloads do navegador. Clique com o botão direito no ícone para sair.");
+        App.Current.Balloon(T("O MDM continua aberto"), T("Ele fica perto do relógio para receber os downloads do navegador. Clique com o botão direito no ícone para sair."));
     }
 }

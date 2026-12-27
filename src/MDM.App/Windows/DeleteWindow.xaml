@@ -1,12 +1,12 @@
-<Window x:Class="Mdm.App.Windows.DeleteWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Style="{StaticResource Dialog}" WindowStartupLocation="CenterScreen" Title="Excluir" Width="450" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False">
+<Window x:Class="Mdm.App.Windows.DeleteWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:Mdm.App" Style="{StaticResource Dialog}" WindowStartupLocation="CenterScreen" Title="{l:T 'Excluir'}" Width="450" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False">
   <StackPanel>
     <StackPanel Margin="18,16">
       <TextBlock x:Name="Info" TextWrapping="Wrap"/>
-      <CheckBox x:Name="FilesBox" Content="Apagar também os arquivos do disco" Margin="0,12,0,0"/>
+      <CheckBox x:Name="FilesBox" Content="{l:T 'Apagar também os arquivos do disco'}" Margin="0,12,0,0"/>
     </StackPanel>
     <Border Style="{StaticResource Footer}"><StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-      <Button Content="Excluir" IsDefault="True" Style="{StaticResource Primary}" MinWidth="90" Click="OnOk"/>
-      <Button Content="Cancelar" IsCancel="True" MinWidth="90" Margin="8,0,0,0"/>
+      <Button Content="{l:T 'Excluir'}" IsDefault="True" Style="{StaticResource Primary}" MinWidth="90" Click="OnOk"/>
+      <Button Content="{l:T 'Cancelar'}" IsCancel="True" MinWidth="90" Margin="8,0,0,0"/>
     </StackPanel></Border>
   </StackPanel>
 </Window>

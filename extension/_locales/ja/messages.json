@@ -1,0 +1,101 @@
+{
+  "description": {
+    "message": "ブラウザーのダウンロードを Mestre Download Manager に送信します。"
+  },
+  "checking": {
+    "message": "確認中..."
+  },
+  "autoCapture": {
+    "message": "ダウンロードを自動的に取り込む"
+  },
+  "mediaTitle": {
+    "message": "このページの動画と音声"
+  },
+  "mediaNone": {
+    "message": "見つかりませんでした。動画を再生してから、もう一度開いてください。"
+  },
+  "downloadLinks": {
+    "message": "リンクをダウンロード"
+  },
+  "openApp": {
+    "message": "MDM を開く"
+  },
+  "notInstalled": {
+    "message": "このコンピューターにプログラムが見つかりません"
+  },
+  "captureOff": {
+    "message": "MDM のオプションで取り込みがオフになっています"
+  },
+  "connected": {
+    "message": "接続済み"
+  },
+  "ready": {
+    "message": "準備完了 (MDM は必要なときに自動で開きます)"
+  },
+  "video": {
+    "message": "動画"
+  },
+  "audio": {
+    "message": "音声"
+  },
+  "upTo": {
+    "message": "最大 $1"
+  },
+  "download": {
+    "message": "ダウンロード"
+  },
+  "sent": {
+    "message": "送信済み"
+  },
+  "failed": {
+    "message": "失敗"
+  },
+  "downloadVideo": {
+    "message": "動画をダウンロード"
+  },
+  "hide": {
+    "message": "非表示"
+  },
+  "chooseQuality": {
+    "message": "画質を選択"
+  },
+  "sending": {
+    "message": "送信中..."
+  },
+  "sentToApp": {
+    "message": "MDM に送信しました"
+  },
+  "sendFailed": {
+    "message": "送信できませんでした"
+  },
+  "linkRefused": {
+    "message": "MDM がこのリンクを受け付けませんでした。"
+  },
+  "noContact": {
+    "message": "MDM に接続できませんでした。プログラムがインストールされているか確認してください。"
+  },
+  "noLinks": {
+    "message": "リンクが見つかりませんでした。"
+  },
+  "linksRefused": {
+    "message": "MDM がリンクを受け付けませんでした。"
+  },
+  "menuLink": {
+    "message": "MDM でリンクをダウンロード"
+  },
+  "menuMedia": {
+    "message": "MDM でダウンロード"
+  },
+  "menuSelection": {
+    "message": "選択したリンクを MDM でダウンロード"
+  },
+  "menuPage": {
+    "message": "すべてのリンクを MDM でダウンロード"
+  },
+  "notAFile": {
+    "message": "このリンクはファイルではありません。"
+  },
+  "pageVideo": {
+    "message": "この動画はページ側で組み立てられています。動画上の「動画をダウンロード」ボタンか、MDM のアイコンを使用してください。"
+  }
+}

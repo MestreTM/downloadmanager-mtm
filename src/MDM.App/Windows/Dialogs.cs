@@ -37,13 +37,13 @@ public static class Dialogs
     }
 
     public static void Error(string message) => Show(message, "\uE7BA", "IconOrange", "OK", null);
-    public static bool Confirm(string message) => Show(message, "\uE9CE", "IconBlue", "_Sim", "_Não");
+    public static bool Confirm(string message) => Show(message, "\uE9CE", "IconBlue", T("_Sim"), T("_Não"));
 
     public static string? Prompt(Window owner, string title, string label, string initial)
     {
         var box = new TextBox { Text = initial };
         var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 90, Style = (Style)Application.Current.FindResource("Primary") };
-        var cancel = new Button { Content = "Cancelar", IsCancel = true, MinWidth = 90, Margin = new Thickness(8, 0, 0, 0) };
+        var cancel = new Button { Content = T("Cancelar"), IsCancel = true, MinWidth = 90, Margin = new Thickness(8, 0, 0, 0) };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
         buttons.Children.Add(ok);
         buttons.Children.Add(cancel);

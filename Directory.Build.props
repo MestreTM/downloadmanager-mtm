@@ -6,10 +6,10 @@
     <LangVersion>latest</LangVersion>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
-    <Version>1.3.0</Version>
+    <Version>1.4.0</Version>
     <Product>Mestre Download Manager</Product>
     <Company>Mestre Download Manager</Company>
     <NeutralLanguage>pt-BR</NeutralLanguage>
-    <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
+    <SatelliteResourceLanguages>pt-BR;es;fr;de;it;ru;zh-Hans;ja;ko</SatelliteResourceLanguages>
   </PropertyGroup>
 </Project>

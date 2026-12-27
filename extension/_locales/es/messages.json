@@ -1,0 +1,101 @@
+{
+  "description": {
+    "message": "Envía las descargas del navegador a Mestre Download Manager."
+  },
+  "checking": {
+    "message": "Comprobando..."
+  },
+  "autoCapture": {
+    "message": "Capturar descargas automáticamente"
+  },
+  "mediaTitle": {
+    "message": "Videos y audios en esta página"
+  },
+  "mediaNone": {
+    "message": "No se encontró ninguno. Reproduce el video y vuelve a abrir esto."
+  },
+  "downloadLinks": {
+    "message": "Descargar enlaces"
+  },
+  "openApp": {
+    "message": "Abrir MDM"
+  },
+  "notInstalled": {
+    "message": "Programa no encontrado en este equipo"
+  },
+  "captureOff": {
+    "message": "Captura desactivada en las opciones de MDM"
+  },
+  "connected": {
+    "message": "Conectado"
+  },
+  "ready": {
+    "message": "Listo (MDM se abre solo cuando hace falta)"
+  },
+  "video": {
+    "message": "Video"
+  },
+  "audio": {
+    "message": "Audio"
+  },
+  "upTo": {
+    "message": "hasta $1"
+  },
+  "download": {
+    "message": "Descargar"
+  },
+  "sent": {
+    "message": "Enviado"
+  },
+  "failed": {
+    "message": "Error"
+  },
+  "downloadVideo": {
+    "message": "Descargar video"
+  },
+  "hide": {
+    "message": "Ocultar"
+  },
+  "chooseQuality": {
+    "message": "Elige la calidad"
+  },
+  "sending": {
+    "message": "Enviando..."
+  },
+  "sentToApp": {
+    "message": "Enviado a MDM"
+  },
+  "sendFailed": {
+    "message": "No se pudo enviar"
+  },
+  "linkRefused": {
+    "message": "MDM no aceptó este enlace."
+  },
+  "noContact": {
+    "message": "No se pudo contactar con MDM. Comprueba que el programa esté instalado."
+  },
+  "noLinks": {
+    "message": "No se encontraron enlaces."
+  },
+  "linksRefused": {
+    "message": "MDM no aceptó los enlaces."
+  },
+  "menuLink": {
+    "message": "Descargar enlace con MDM"
+  },
+  "menuMedia": {
+    "message": "Descargar con MDM"
+  },
+  "menuSelection": {
+    "message": "Descargar enlaces seleccionados con MDM"
+  },
+  "menuPage": {
+    "message": "Descargar todos los enlaces con MDM"
+  },
+  "notAFile": {
+    "message": "Este enlace no es de un archivo."
+  },
+  "pageVideo": {
+    "message": "La propia página genera este video. Usa el botón \"Descargar video\" que aparece sobre él o el icono de MDM."
+  }
+}

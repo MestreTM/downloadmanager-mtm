@@ -1,5 +1,7 @@
 # Mestre Download Manager (MDM)
 
+[English](README.en.md)
+
 Gerenciador de downloads para Windows 10 e 11, no estilo dos clássicos: divide o arquivo em várias conexões, pausa e continua, e pega os downloads e vídeos direto do navegador. Feito em C# (.NET 10, WPF), com extensão para Edge, Chrome, Brave, Opera e Vivaldi.
 
 **[Baixar a versão mais recente](https://github.com/MestreTM/downloadmanager-mtm/releases/latest)**
@@ -23,6 +25,7 @@ O instalador não tem assinatura digital paga, então o Windows pode mostrar "O 
 - Pasta temporária opcional para os downloads incompletos, que pode ficar em outro disco.
 - Filas, agendador, limite de velocidade, categorias, proxy, vários links, sequência numerada, monitor de links copiados.
 - Atualização automática.
+- Em português, inglês, espanhol, francês, alemão, italiano, russo, chinês simplificado, japonês e coreano, conforme o idioma do Windows.
 
 ## Atualizações
 
@@ -56,9 +59,17 @@ O programa não coleta nem envia dados de uso. Fora os downloads que você pede 
 
 Precisa do SDK do .NET 10 e do PowerShell 7. Compilar: `pwsh build.ps1`. Testar: `dotnet run --project tests/MDM.Tests`.
 
+### Textos e idiomas
+
+O texto em português no código é a própria chave: `T("Baixar")`, `F("Restam {0}", n)` ou, no XAML, `{l:T 'Baixar'}`. As traduções ficam em `src/MDM.Core/Idiomas`, as da extensão em `extension/_locales` e as do instalador em `installer/mdm.iss`. Os testes acusam texto sem tradução. Um idioma novo precisa do arquivo e de uma linha em `Lang.All`.
+
 ### Publicar uma versão
 
-1. Mude `<Version>` em `Directory.Build.props` e escreva as novidades em `docs/novidades.md`.
+1. Mude `<Version>` em `Directory.Build.props` e escreva as novidades em `docs/novidades.md`, em português e em inglês (a partir de `## What's new`).
 2. Envie com uma tag igual à versão: `git tag v1.3.1 && git push origin main v1.3.1`.
 
 O GitHub Actions testa, gera o instalador e publica a Release. Os programas instalados a encontram sozinhos.
+
+## Licença
+
+[GNU GPL v3](LICENSE). Você pode usar, estudar, modificar e distribuir. Quem distribuir uma versão modificada precisa publicar o código dela sob a mesma licença.

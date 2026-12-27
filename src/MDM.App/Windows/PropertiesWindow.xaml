@@ -1,22 +1,22 @@
-<Window x:Class="Mdm.App.Windows.PropertiesWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Style="{StaticResource Dialog}" WindowStartupLocation="CenterScreen" Title="Propriedades do download" Width="600" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False">
+<Window x:Class="Mdm.App.Windows.PropertiesWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:Mdm.App" Style="{StaticResource Dialog}" WindowStartupLocation="CenterScreen" Title="{l:T 'Propriedades do download'}" Width="600" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False">
   <StackPanel>
     <Grid Margin="18,16">
       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
       <Grid.RowDefinitions><RowDefinition Height="26"/><RowDefinition Height="26"/><RowDefinition Height="26"/><RowDefinition Height="38"/><RowDefinition Height="38"/><RowDefinition Height="38"/><RowDefinition Height="38"/><RowDefinition Height="38"/><RowDefinition Height="38"/></Grid.RowDefinitions>
-      <TextBlock Text="Arquivo" Style="{StaticResource Label}"/><TextBlock x:Name="NameText" Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-      <TextBlock Text="Status" Grid.Row="1" Style="{StaticResource Label}"/><TextBlock x:Name="StatusText" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-      <TextBlock Text="Pasta" Grid.Row="2" Style="{StaticResource Label}"/><TextBlock x:Name="FolderText" Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-      <TextBlock Text="Endereço" Grid.Row="3" Style="{StaticResource Label}"/><TextBox x:Name="UrlBox" Grid.Row="3" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="Endereço"/>
-      <TextBlock Text="Página de origem" Grid.Row="4" Style="{StaticResource Label}"/><TextBox x:Name="RefBox" Grid.Row="4" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="Página de origem"/>
-      <TextBlock Text="Descrição" Grid.Row="5" Style="{StaticResource Label}"/><TextBox x:Name="DescBox" Grid.Row="5" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="Descrição"/>
-      <TextBlock Text="Usuário" Grid.Row="6" Style="{StaticResource Label}"/><TextBox x:Name="UserBox" Grid.Row="6" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="Usuário"/>
-      <TextBlock Text="Senha" Grid.Row="7" Style="{StaticResource Label}"/><PasswordBox x:Name="PassBox" Grid.Row="7" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="Senha"/>
-      <TextBlock Text="Conexões" Grid.Row="8" Style="{StaticResource Label}"/><ComboBox x:Name="ConnBox" Grid.Row="8" Grid.Column="1" Width="90" HorizontalAlignment="Left" VerticalAlignment="Center" AutomationProperties.Name="Conexões"/>
+      <TextBlock Text="{l:T 'Arquivo'}" Style="{StaticResource Label}"/><TextBlock x:Name="NameText" Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+      <TextBlock Text="{l:T 'Status'}" Grid.Row="1" Style="{StaticResource Label}"/><TextBlock x:Name="StatusText" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      <TextBlock Text="{l:T 'Pasta'}" Grid.Row="2" Style="{StaticResource Label}"/><TextBlock x:Name="FolderText" Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      <TextBlock Text="{l:T 'Endereço'}" Grid.Row="3" Style="{StaticResource Label}"/><TextBox x:Name="UrlBox" Grid.Row="3" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{l:T 'Endereço'}"/>
+      <TextBlock Text="{l:T 'Página de origem'}" Grid.Row="4" Style="{StaticResource Label}"/><TextBox x:Name="RefBox" Grid.Row="4" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{l:T 'Página de origem'}"/>
+      <TextBlock Text="{l:T 'Descrição'}" Grid.Row="5" Style="{StaticResource Label}"/><TextBox x:Name="DescBox" Grid.Row="5" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{l:T 'Descrição'}"/>
+      <TextBlock Text="{l:T 'Usuário'}" Grid.Row="6" Style="{StaticResource Label}"/><TextBox x:Name="UserBox" Grid.Row="6" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{l:T 'Usuário'}"/>
+      <TextBlock Text="{l:T 'Senha'}" Grid.Row="7" Style="{StaticResource Label}"/><PasswordBox x:Name="PassBox" Grid.Row="7" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="{l:T 'Senha'}"/>
+      <TextBlock Text="{l:T 'Conexões'}" Grid.Row="8" Style="{StaticResource Label}"/><ComboBox x:Name="ConnBox" Grid.Row="8" Grid.Column="1" Width="90" HorizontalAlignment="Left" VerticalAlignment="Center" AutomationProperties.Name="{l:T 'Conexões'}"/>
     </Grid>
-    <TextBlock Style="{StaticResource Hint}" Margin="18,0,18,14" Text="Se o link venceu, cole o novo endereço do mesmo arquivo aqui e clique em Retomar: o download continua de onde parou."/>
+    <TextBlock Style="{StaticResource Hint}" Margin="18,0,18,14" Text="{l:T 'Se o link venceu, cole o novo endereço do mesmo arquivo aqui e clique em Retomar: o download continua de onde parou.'}"/>
     <Border Style="{StaticResource Footer}"><StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-      <Button Content="Salvar" IsDefault="True" Style="{StaticResource Primary}" MinWidth="90" Click="OnOk"/>
-      <Button Content="Cancelar" IsCancel="True" MinWidth="90" Margin="8,0,0,0"/>
+      <Button Content="{l:T 'Salvar'}" IsDefault="True" Style="{StaticResource Primary}" MinWidth="90" Click="OnOk"/>
+      <Button Content="{l:T 'Cancelar'}" IsCancel="True" MinWidth="90" Margin="8,0,0,0"/>
     </StackPanel></Border>
   </StackPanel>
 </Window>

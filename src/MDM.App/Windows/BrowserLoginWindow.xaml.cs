@@ -31,7 +31,7 @@ public partial class BrowserLoginWindow : Window
         if (_ready) return true;
         try
         {
-            Status.Text = "Abrindo...";
+            Status.Text = T("Abrindo...");
             var env = await CoreWebView2Environment.CreateAsync(null, _account.ProfileDir);
             await Web.EnsureCoreWebView2Async(env);
         }
@@ -39,16 +39,16 @@ public partial class BrowserLoginWindow : Window
         {
             Log.Write("WebView2: " + ex.Message);
             Status.Text = "";
-            Dialogs.Error("Não foi possível abrir o navegador embutido (WebView2 do Microsoft Edge).\n\n" + ex.Message);
+            Dialogs.Error(F("Não foi possível abrir o navegador embutido (WebView2 do Microsoft Edge).\n\n{0}", ex.Message));
             return false;
         }
         Web.CoreWebView2.Settings.AreDevToolsEnabled = false;
         Web.CoreWebView2.Settings.IsPasswordAutosaveEnabled = false;
         Web.CoreWebView2.SourceChanged += (_, _) => { AddressBox.Text = Web.CoreWebView2.Source; BackButton.IsEnabled = Web.CanGoBack; };
-        Web.CoreWebView2.NavigationStarting += (_, _) => Status.Text = "Carregando...";
+        Web.CoreWebView2.NavigationStarting += (_, _) => Status.Text = T("Carregando...");
         Web.CoreWebView2.NavigationCompleted += (_, e) =>
         {
-            Status.Text = e.IsSuccess || e.WebErrorStatus == CoreWebView2WebErrorStatus.OperationCanceled ? "Entre na sua conta e depois salve o login" : "Não foi possível abrir a página";
+            Status.Text = e.IsSuccess || e.WebErrorStatus == CoreWebView2WebErrorStatus.OperationCanceled ? T("Entre na sua conta e depois salve o login") : T("Não foi possível abrir a página");
             SaveButton.IsEnabled = e.IsSuccess;
         };
         return _ready = true;
@@ -59,7 +59,7 @@ public partial class BrowserLoginWindow : Window
         var text = AddressBox.Text.Trim();
         if (text.Length == 0) return;
         if (!text.Contains("://")) text = "https://" + text;
-        if (!Uri.TryCreate(text, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https")) { Dialogs.Error("Informe um endereço válido, como site.com."); return; }
+        if (!Uri.TryCreate(text, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https")) { Dialogs.Error(T("Informe um endereço válido, como site.com.")); return; }
         if (!await EnsureWebAsync()) return;
         Intro.Visibility = Visibility.Collapsed;
         Web.Visibility = Visibility.Visible;
@@ -74,7 +74,7 @@ public partial class BrowserLoginWindow : Window
         var uri = new Uri(Web.CoreWebView2.Source);
         // Perfil exclusivo desta conta: todos os cookies dele pertencem a este login (inclusive os de subdomínios).
         var cookies = await Web.CoreWebView2.CookieManager.GetCookiesAsync("");
-        if (cookies.Count == 0) { Dialogs.Error("O site ainda não criou nenhuma sessão. Faça login e tente de novo."); return; }
+        if (cookies.Count == 0) { Dialogs.Error(T("O site ainda não criou nenhuma sessão. Faça login e tente de novo.")); return; }
         _account.Site = Account.NormalizeSite(uri.AbsoluteUri);
         _account.LoginUrl = uri.GetLeftPart(UriPartial.Path);
         _account.UserAgent = Web.CoreWebView2.Settings.UserAgent;

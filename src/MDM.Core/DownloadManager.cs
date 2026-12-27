@@ -54,7 +54,7 @@ public sealed partial class DownloadManager : IDisposable
                 i.HlsBytes = new DirectoryInfo(p + "s").EnumerateFiles("*.seg").Sum(f => f.Length);
         }
         _queues = JsonStore.Load<List<DownloadQueue>>(AppPaths.Queues);
-        if (_queues.All(q => q.Id != DownloadQueue.MainId)) _queues.Insert(0, new DownloadQueue { Id = DownloadQueue.MainId, Name = "Fila principal" });
+        if (_queues.All(q => q.Id != DownloadQueue.MainId)) _queues.Insert(0, new DownloadQueue { Id = DownloadQueue.MainId, Name = N("Fila principal") });
         ApplyLimits();
         _timer = new Timer(_ => Tick(), null, 500, 500);
     }
@@ -136,7 +136,7 @@ public sealed partial class DownloadManager : IDisposable
 
     public void Add(DownloadItem item, bool start)
     {
-        if (!IsSupportedUrl(item.Url)) throw new ArgumentException("Endereço não suportado");
+        if (!IsSupportedUrl(item.Url)) throw new ArgumentException(T("Endereço não suportado"));
         item.FileName = FileNames.Sanitize(item.FileName);
         if (item.Folder.Length == 0) item.Folder = Settings.FolderFor(item.Category);
         item.Limiter.BytesPerSecond = item.SpeedLimitKB * 1024L;
@@ -214,12 +214,12 @@ public sealed partial class DownloadManager : IDisposable
     private static string Describe(Exception ex) => ex switch
     {
         DownloadException or HttpStatusException or TimeoutException => ex.Message,
-        HttpRequestException { HttpRequestError: HttpRequestError.NameResolutionError } => "Site não encontrado. Verifique o endereço e a internet",
-        HttpRequestException { HttpRequestError: HttpRequestError.SecureConnectionError } => "Falha de segurança na conexão (certificado do site inválido)",
-        HttpRequestException { HttpRequestError: HttpRequestError.ProxyTunnelError } => "Falha ao conectar pelo proxy",
-        HttpRequestException { HttpRequestError: HttpRequestError.ConnectionError } => "Não foi possível conectar ao servidor",
-        HttpRequestException or IOException => "Falha na conexão: " + ex.Message,
-        UnauthorizedAccessException => "Sem permissão para gravar nesta pasta",
+        HttpRequestException { HttpRequestError: HttpRequestError.NameResolutionError } => T("Site não encontrado. Verifique o endereço e a internet"),
+        HttpRequestException { HttpRequestError: HttpRequestError.SecureConnectionError } => T("Falha de segurança na conexão (certificado do site inválido)"),
+        HttpRequestException { HttpRequestError: HttpRequestError.ProxyTunnelError } => T("Falha ao conectar pelo proxy"),
+        HttpRequestException { HttpRequestError: HttpRequestError.ConnectionError } => T("Não foi possível conectar ao servidor"),
+        HttpRequestException or IOException => F("Falha na conexão: {0}", ex.Message),
+        UnauthorizedAccessException => T("Sem permissão para gravar nesta pasta"),
         _ => ex.Message,
     };
 
@@ -303,7 +303,7 @@ public sealed partial class DownloadManager : IDisposable
         try { Directory.CreateDirectory(item.Folder); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
-            throw new DownloadException("Não foi possível criar a pasta " + item.Folder, ex);
+            throw new DownloadException(F("Não foi possível criar a pasta {0}", item.Folder), ex);
         }
 
         var temp = Settings.TempFolder is { Length: > 0 } t ? t : null;
@@ -311,7 +311,7 @@ public sealed partial class DownloadManager : IDisposable
             try { Directory.CreateDirectory(temp); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
             {
-                throw new DownloadException($"Não foi possível usar a pasta temporária {temp}. Escolha outra em Opções > Pastas", ex);
+                throw new DownloadException(F("Não foi possível usar a pasta temporária {0}. Escolha outra em Opções > Pastas", temp), ex);
             }
 
         if (item.TotalBytes > 0)
@@ -322,7 +322,7 @@ public sealed partial class DownloadManager : IDisposable
             {
                 var reusable = item.PartPath is { } old && File.Exists(old) && old.StartsWith(root, StringComparison.OrdinalIgnoreCase) ? new FileInfo(old).Length : 0;
                 if (new DriveInfo(root).AvailableFreeSpace + reusable < item.TotalBytes)
-                    throw new DownloadException($"Não há espaço suficiente em {root} (o arquivo tem {Format.Size(item.TotalBytes)})");
+                    throw new DownloadException(F("Não há espaço suficiente em {0} (o arquivo tem {1})", root, Format.Size(item.TotalBytes)));
             }
         }
 
@@ -345,7 +345,7 @@ public sealed partial class DownloadManager : IDisposable
         item.MovePercent = null;
         if (item.PartPath is not { } part) { item.Downloaded = false; return; }
         if (Path.GetPathRoot(part) is { Length: > 0 } root && !Directory.Exists(root))
-            throw new DownloadException($"O disco {root} com a parte já baixada não está disponível. Reconecte-o ou use \"Baixar novamente\"");
+            throw new DownloadException(F("O disco {0} com a parte já baixada não está disponível. Reconecte-o ou use \"Baixar novamente\"", root));
         if (item.Downloaded && !File.Exists(part)) item.Downloaded = false;
         else if (Directory.Exists(Path.GetDirectoryName(part))) return;
         // Não sobrou nada: recomeça em um lugar válido.

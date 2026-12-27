@@ -69,7 +69,7 @@ public static class UpdateService
         if (S.UpdateAnnounced == version) return;
         S.UpdateAnnounced = version;
         App.Manager.SaveSettings();
-        App.Current.Balloon("Atualização disponível", $"A versão {version} do MDM já pode ser instalada. Veja em Ajuda > Procurar atualizações.");
+        App.Current.Balloon(T("Atualização disponível"), F("A versão {0} do MDM já pode ser instalada. Veja em Ajuda > Procurar atualizações.", version));
     }
 
     public static async Task CheckAsync()
@@ -121,12 +121,11 @@ public static class UpdateService
         if (file is null)
         {
             _file = null;
-            Fail(new UpdateException("O instalador baixado foi alterado ou apagado. Tente de novo."));
+            Fail(new UpdateException(T("O instalador baixado foi alterado ou apagado. Tente de novo.")));
             return;
         }
         S.UpdateTried = Info.Version.ToString();
-        S.ResumeAfterUpdate = [.. App.Manager.Items.Where(i => i.IsActive).Select(i => i.Id), .. App.Manager.Queues.Where(q => q.Running).Select(q => q.Id)];
-        App.Manager.SaveSettings();
+        RememberActive();
         try
         {
             var start = new ProcessStartInfo(_file) { UseShellExecute = false };
@@ -135,10 +134,16 @@ public static class UpdateService
             Log.Write($"Atualização: instalando a versão {Info.Version}");
             await process.WaitForExitAsync();
             // Só chega aqui se o instalador desistiu antes de fechar o programa.
-            Fail(new UpdateException($"O instalador não concluiu (código {process.ExitCode})."));
+            Fail(new UpdateException(F("O instalador não concluiu (código {0}).", process.ExitCode)));
         }
-        catch (System.ComponentModel.Win32Exception ex) { Fail(new UpdateException("O Windows não permitiu abrir o instalador.", ex)); }
+        catch (System.ComponentModel.Win32Exception ex) { Fail(new UpdateException(T("O Windows não permitiu abrir o instalador."), ex)); }
         S.ResumeAfterUpdate = null;
+        App.Manager.SaveSettings();
+    }
+
+    public static void RememberActive()
+    {
+        S.ResumeAfterUpdate = [.. App.Manager.Items.Where(i => i.IsActive).Select(i => i.Id), .. App.Manager.Queues.Where(q => q.Running).Select(q => q.Id)];
         App.Manager.SaveSettings();
     }
 
@@ -153,13 +158,13 @@ public static class UpdateService
 
     private static void ReportResult()
     {
-        if (S.UpdateTried != App.Version)
+        if (Updater.ParseVersion(S.UpdateTried) > Updater.ParseVersion(App.Version))
         {
             Log.Write($"Atualização: a versão {S.UpdateTried} não foi instalada; veja atualizacao.log");
-            App.Current.Balloon("A atualização não foi concluída", $"O MDM continua na versão {App.Version}. Tente de novo em Ajuda > Procurar atualizações.");
+            App.Current.Balloon(T("A atualização não foi concluída"), F("O MDM continua na versão {0}. Tente de novo em Ajuda > Procurar atualizações.", App.Version));
             return;
         }
         Log.Write("Atualização: concluída, versão " + App.Version);
-        App.Current.Balloon("MDM atualizado", $"Agora você usa a versão {App.Version}. A extensão se atualiza quando o navegador for reiniciado.");
+        App.Current.Balloon(T("MDM atualizado"), F("Agora você usa a versão {0}. A extensão se atualiza quando o navegador for reiniciado.", App.Version));
     }
 }

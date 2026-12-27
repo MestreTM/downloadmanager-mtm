@@ -1,4 +1,4 @@
-<Window x:Class="Mdm.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+<Window x:Class="Mdm.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:Mdm.App"
         Title="Mestre Download Manager" Style="{StaticResource Dialog}" MinWidth="820" MinHeight="420" WindowStartupLocation="CenterScreen" AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver">
   <Window.InputBindings>
     <KeyBinding Key="N" Modifiers="Ctrl" Command="{Binding AddUrlCmd}"/>
@@ -6,72 +6,75 @@
   </Window.InputBindings>
   <DockPanel>
     <Menu DockPanel.Dock="Top" Background="{DynamicResource Panel}" Padding="4,2">
-      <MenuItem Header="_Tarefas">
-        <MenuItem Header="_Adicionar URL..." InputGestureText="Ctrl+N" Command="{Binding AddUrlCmd}"/>
-        <MenuItem Header="Adicionar _vários links..." Command="{Binding BatchCmd}"/>
+      <MenuItem Header="{l:T '_Tarefas'}">
+        <MenuItem Header="{l:T '_Adicionar URL...'}" InputGestureText="Ctrl+N" Command="{Binding AddUrlCmd}"/>
+        <MenuItem Header="{l:T 'Adicionar _vários links...'}" Command="{Binding BatchCmd}"/>
         <Separator/>
-        <MenuItem Header="_Importar links de arquivo..." Command="{Binding ImportCmd}"/>
-        <MenuItem Header="_Exportar links..." Command="{Binding ExportCmd}"/>
+        <MenuItem Header="{l:T '_Importar links de arquivo...'}" Command="{Binding ImportCmd}"/>
+        <MenuItem Header="{l:T '_Exportar links...'}" Command="{Binding ExportCmd}"/>
         <Separator/>
-        <MenuItem Header="_Sair" Command="{Binding ExitCmd}"/>
+        <MenuItem Header="{l:T '_Sair'}" Command="{Binding ExitCmd}"/>
       </MenuItem>
-      <MenuItem Header="_Arquivo">
-        <MenuItem Header="_Abrir" InputGestureText="Enter" Command="{Binding OpenCmd}"/>
-        <MenuItem Header="Abrir _com..." Command="{Binding OpenWithCmd}"/>
-        <MenuItem Header="Abrir _pasta" Command="{Binding OpenFolderCmd}"/>
+      <MenuItem Header="{l:T '_Arquivo'}">
+        <MenuItem Header="{l:T '_Abrir'}" InputGestureText="Enter" Command="{Binding OpenCmd}"/>
+        <MenuItem Header="{l:T 'Abrir _com...'}" Command="{Binding OpenWithCmd}"/>
+        <MenuItem Header="{l:T 'Abrir _pasta'}" Command="{Binding OpenFolderCmd}"/>
         <Separator/>
-        <MenuItem Header="_Renomear..." InputGestureText="F2" Command="{Binding RenameCmd}"/>
-        <MenuItem Header="Copiar _link" Command="{Binding CopyLinkCmd}"/>
-        <MenuItem Header="Baixar _novamente" Command="{Binding RedownloadCmd}"/>
-        <MenuItem Header="_Excluir..." InputGestureText="Del" Command="{Binding DeleteCmd}"/>
+        <MenuItem Header="{l:T '_Renomear...'}" InputGestureText="F2" Command="{Binding RenameCmd}"/>
+        <MenuItem Header="{l:T 'Copiar _link'}" Command="{Binding CopyLinkCmd}"/>
+        <MenuItem Header="{l:T 'Baixar _novamente'}" Command="{Binding RedownloadCmd}"/>
+        <MenuItem Header="{l:T '_Excluir...'}" InputGestureText="Del" Command="{Binding DeleteCmd}"/>
         <Separator/>
-        <MenuItem Header="P_ropriedades..." InputGestureText="Alt+Enter" Command="{Binding PropertiesCmd}"/>
+        <MenuItem Header="{l:T 'Propr_iedades...'}" InputGestureText="Alt+Enter" Command="{Binding PropertiesCmd}"/>
       </MenuItem>
-      <MenuItem Header="_Downloads">
-        <MenuItem Header="_Retomar" Command="{Binding ResumeCmd}"/>
-        <MenuItem Header="_Parar" Command="{Binding StopCmd}"/>
-        <MenuItem Header="Parar _tudo" Command="{Binding StopAllCmd}"/>
-        <MenuItem Header="_Limpar concluídos da lista" Command="{Binding ClearDoneCmd}"/>
+      <MenuItem Header="{l:T '_Downloads'}">
+        <MenuItem Header="{l:T '_Retomar'}" Command="{Binding ResumeCmd}"/>
+        <MenuItem Header="{l:T '_Parar'}" Command="{Binding StopCmd}"/>
+        <MenuItem Header="{l:T 'Parar _tudo'}" Command="{Binding StopAllCmd}"/>
+        <MenuItem Header="{l:T '_Limpar concluídos da lista'}" Command="{Binding ClearDoneCmd}"/>
         <Separator/>
-        <MenuItem Header="_Iniciar fila" Command="{Binding StartQueueCmd}"/>
-        <MenuItem Header="Parar _fila" Command="{Binding StopQueueCmd}"/>
-        <MenuItem Header="_Agendador..." Command="{Binding SchedulerCmd}"/>
+        <MenuItem Header="{l:T '_Iniciar fila'}" Command="{Binding StartQueueCmd}"/>
+        <MenuItem Header="{l:T 'Parar _fila'}" Command="{Binding StopQueueCmd}"/>
+        <MenuItem Header="{l:T '_Agendador...'}" Command="{Binding SchedulerCmd}"/>
         <Separator/>
-        <MenuItem x:Name="LimitMenu" Header="Limitar _velocidade" Click="OnLimitClick"/>
-        <MenuItem Header="_Contas de sites..." Command="{Binding AccountsCmd}"/>
-        <MenuItem Header="_Opções..." InputGestureText="Ctrl+O" Command="{Binding OptionsCmd}"/>
+        <MenuItem x:Name="LimitMenu" Header="{l:T 'Limitar _velocidade'}" Click="OnLimitClick"/>
+        <MenuItem Header="{l:T '_Contas de sites...'}" Command="{Binding AccountsCmd}"/>
+        <MenuItem Header="{l:T '_Opções...'}" InputGestureText="Ctrl+O" Command="{Binding OptionsCmd}"/>
       </MenuItem>
-      <MenuItem Header="_Exibir">
-        <MenuItem x:Name="ShowTree" Header="_Categorias" IsCheckable="True" IsChecked="True" Click="OnToggleTree"/>
-        <MenuItem Header="_Janela de progresso" Command="{Binding ProgressCmd}"/>
+      <MenuItem Header="{l:T '_Exibir'}">
+        <MenuItem x:Name="ShowTree" Header="{l:T '_Categorias'}" IsCheckable="True" IsChecked="True" Click="OnToggleTree"/>
+        <MenuItem Header="{l:T '_Janela de progresso'}" Command="{Binding ProgressCmd}"/>
         <Separator/>
-        <MenuItem x:Name="ThemeMenu" Header="_Tema" SubmenuOpened="OnThemeMenu"><MenuItem/></MenuItem>
+        <MenuItem x:Name="ThemeMenu" Header="{l:T '_Tema'}" SubmenuOpened="OnThemeMenu"><MenuItem/></MenuItem>
       </MenuItem>
-      <MenuItem Header="Aj_uda">
-        <MenuItem Header="_Integrar com o navegador..." Command="{Binding ExtensionCmd}"/>
-        <MenuItem Header="_Procurar atualizações..." Command="{Binding UpdateCmd}"/>
-        <MenuItem Header="Página do projeto no _GitHub" Command="{Binding ProjectCmd}"/>
-        <MenuItem Header="_Sobre o MDM" Command="{Binding AboutCmd}"/>
+      <MenuItem Header="{l:T 'Aj_uda'}">
+        <MenuItem Header="{l:T '_Integrar com o navegador...'}" Command="{Binding ExtensionCmd}"/>
+        <MenuItem Header="{l:T '_Procurar atualizações...'}" Command="{Binding UpdateCmd}"/>
+        <MenuItem Header="{l:T 'Página do projeto no _GitHub'}" Command="{Binding ProjectCmd}"/>
+        <MenuItem Header="{l:T '_Sobre o MDM'}" Command="{Binding AboutCmd}"/>
       </MenuItem>
     </Menu>
 
     <Border DockPanel.Dock="Top" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="6,2,10,6">
-      <DockPanel LastChildFill="False">
-        <Button Style="{StaticResource Tool}" Tag="&#xE710;" Foreground="{DynamicResource IconGreen}" Content="Adicionar URL" Command="{Binding AddUrlCmd}" ToolTip="Adicionar um link para baixar (Ctrl+N)"/>
-        <Button Style="{StaticResource Tool}" Tag="&#xE768;" Foreground="{DynamicResource IconBlue}" Content="Retomar" Command="{Binding ResumeCmd}" ToolTip="Iniciar ou continuar os selecionados"/>
-        <Button Style="{StaticResource Tool}" Tag="&#xE769;" Foreground="{DynamicResource IconOrange}" Content="Parar" Command="{Binding StopCmd}" ToolTip="Pausar os selecionados"/>
-        <Button Style="{StaticResource Tool}" Tag="&#xE71A;" Foreground="{DynamicResource IconOrange}" Content="Parar tudo" Command="{Binding StopAllCmd}" ToolTip="Pausar todos os downloads e filas"/>
-        <Button Style="{StaticResource Tool}" Tag="&#xE74D;" Foreground="{DynamicResource IconRed}" Content="Excluir" Command="{Binding DeleteCmd}" ToolTip="Excluir os selecionados (Del)"/>
-        <Button Style="{StaticResource Tool}" Tag="&#xE930;" Foreground="{DynamicResource IconGreen}" Content="Limpar prontos" Command="{Binding ClearDoneCmd}" ToolTip="Tirar os concluídos da lista (os arquivos ficam no disco)"/>
+      <!-- Em janela estreita, a barra diminui em vez de cortar os últimos botões. -->
+      <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
+      <StackPanel Orientation="Horizontal">
+        <Button Style="{StaticResource Tool}" Tag="&#xE710;" Foreground="{DynamicResource IconGreen}" Content="{l:T 'Adicionar URL'}" Command="{Binding AddUrlCmd}" ToolTip="{l:T 'Adicionar um link para baixar (Ctrl+N)'}"/>
+        <Button Style="{StaticResource Tool}" Tag="&#xE768;" Foreground="{DynamicResource IconBlue}" Content="{l:T 'Retomar'}" Command="{Binding ResumeCmd}" ToolTip="{l:T 'Iniciar ou continuar os selecionados'}"/>
+        <Button Style="{StaticResource Tool}" Tag="&#xE769;" Foreground="{DynamicResource IconOrange}" Content="{l:T 'Parar'}" Command="{Binding StopCmd}" ToolTip="{l:T 'Pausar os selecionados'}"/>
+        <Button Style="{StaticResource Tool}" Tag="&#xE71A;" Foreground="{DynamicResource IconOrange}" Content="{l:T 'Parar tudo'}" Command="{Binding StopAllCmd}" ToolTip="{l:T 'Pausar todos os downloads e filas'}"/>
+        <Button Style="{StaticResource Tool}" Tag="&#xE74D;" Foreground="{DynamicResource IconRed}" Content="{l:T 'Excluir'}" Command="{Binding DeleteCmd}" ToolTip="{l:T 'Excluir os selecionados (Del)'}"/>
+        <Button Style="{StaticResource Tool}" Tag="&#xE930;" Foreground="{DynamicResource IconGreen}" Content="{l:T 'Limpar prontos'}" Command="{Binding ClearDoneCmd}" ToolTip="{l:T 'Tirar os concluídos da lista (os arquivos ficam no disco)'}"/>
         <Rectangle Width="1" Fill="{DynamicResource Line}" Margin="5,10"/>
-        <Button Style="{StaticResource Tool}" Tag="&#xE713;" Foreground="{DynamicResource IconGray}" Content="Opções" Command="{Binding OptionsCmd}" ToolTip="Configurações do programa (Ctrl+O)"/>
-        <Button Style="{StaticResource Tool}" Tag="&#xE787;" Foreground="{DynamicResource IconPurple}" Content="Agendador" Command="{Binding SchedulerCmd}" ToolTip="Filas e horários"/>
-        <Button Style="{StaticResource Tool}" Tag="&#xE8FD;" Foreground="{DynamicResource IconBlue}" Content="Iniciar fila" Command="{Binding StartQueueCmd}" ToolTip="Iniciar a fila selecionada (ou a principal)"/>
-        <Button Style="{StaticResource Tool}" Tag="&#xE8F8;" Foreground="{DynamicResource IconOrange}" Content="Parar fila" Command="{Binding StopQueueCmd}" ToolTip="Parar a fila selecionada (ou a principal)"/>
+        <Button Style="{StaticResource Tool}" Tag="&#xE713;" Foreground="{DynamicResource IconGray}" Content="{l:T 'Opções'}" Command="{Binding OptionsCmd}" ToolTip="{l:T 'Configurações do programa (Ctrl+O)'}"/>
+        <Button Style="{StaticResource Tool}" Tag="&#xE787;" Foreground="{DynamicResource IconPurple}" Content="{l:T 'Agendador'}" Command="{Binding SchedulerCmd}" ToolTip="{l:T 'Filas e horários'}"/>
+        <Button Style="{StaticResource Tool}" Tag="&#xE8FD;" Foreground="{DynamicResource IconBlue}" Content="{l:T 'Iniciar fila'}" Command="{Binding StartQueueCmd}" ToolTip="{l:T 'Iniciar a fila selecionada (ou a principal)'}"/>
+        <Button Style="{StaticResource Tool}" Tag="&#xE8F8;" Foreground="{DynamicResource IconOrange}" Content="{l:T 'Parar fila'}" Command="{Binding StopQueueCmd}" ToolTip="{l:T 'Parar a fila selecionada (ou a principal)'}"/>
         <Rectangle Width="1" Fill="{DynamicResource Line}" Margin="5,10"/>
-        <Button Style="{StaticResource Tool}" Tag="&#xE77B;" Foreground="{DynamicResource IconTeal}" Content="Contas" Command="{Binding AccountsCmd}" ToolTip="Logins de sites"/>
-        <Button Style="{StaticResource Tool}" Tag="&#xE774;" Foreground="{DynamicResource IconTeal}" Content="Navegador" Command="{Binding ExtensionCmd}" ToolTip="Instalar a extensão do navegador"/>
-      </DockPanel>
+        <Button Style="{StaticResource Tool}" Tag="&#xE77B;" Foreground="{DynamicResource IconTeal}" Content="{l:T 'Contas'}" Command="{Binding AccountsCmd}" ToolTip="{l:T 'Logins de sites'}"/>
+        <Button Style="{StaticResource Tool}" Tag="&#xE774;" Foreground="{DynamicResource IconTeal}" Content="{l:T 'Navegador'}" Command="{Binding ExtensionCmd}" ToolTip="{l:T 'Instalar a extensão do navegador'}"/>
+      </StackPanel>
+      </Viewbox>
     </Border>
 
     <Border DockPanel.Dock="Bottom" Background="{DynamicResource Strip}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="12,5">
@@ -89,7 +92,7 @@
         <ColumnDefinition Width="*"/>
       </Grid.ColumnDefinitions>
       <DockPanel Background="{DynamicResource Panel}">
-        <TextBlock DockPanel.Dock="Top" Text="Categorias" FontWeight="SemiBold" Margin="14,11,0,6"/>
+        <TextBlock DockPanel.Dock="Top" Text="{l:T 'Categorias'}" FontWeight="SemiBold" Margin="14,11,0,6"/>
         <TreeView x:Name="Tree" BorderThickness="0" SelectedItemChanged="OnTreeSelected" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
       </DockPanel>
       <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="{DynamicResource Bg}"/>
@@ -97,9 +100,9 @@
         <Grid DockPanel.Dock="Top" Margin="8,6">
           <TextBlock x:Name="FilterTitle" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" Margin="4,0"/>
           <Grid Width="260" HorizontalAlignment="Right">
-            <TextBox x:Name="Search" Padding="26,4,5,4" TextChanged="OnSearch" ToolTip="Procurar na lista" AutomationProperties.Name="Procurar"/>
+            <TextBox x:Name="Search" Padding="26,4,5,4" TextChanged="OnSearch" ToolTip="{l:T 'Procurar na lista'}" AutomationProperties.Name="{l:T 'Procurar'}"/>
             <TextBlock Text="&#xE721;" FontFamily="{StaticResource Icons}" Margin="8,0" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" IsHitTestVisible="False"/>
-            <TextBlock x:Name="SearchHint" Text="Procurar" Margin="30,0" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" IsHitTestVisible="False"/>
+            <TextBlock x:Name="SearchHint" Text="{l:T 'Procurar'}" Margin="30,0" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" IsHitTestVisible="False"/>
           </Grid>
         </Grid>
         <Grid>
@@ -107,27 +110,27 @@
                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" GridViewColumnHeader.Click="OnSort">
             <ListView.ContextMenu>
               <ContextMenu x:Name="RowMenu" Opened="OnRowMenu">
-                <MenuItem Header="Abrir" FontWeight="SemiBold" Command="{Binding OpenCmd}"/>
-                <MenuItem Header="Abrir com..." Command="{Binding OpenWithCmd}"/>
-                <MenuItem Header="Abrir pasta" Command="{Binding OpenFolderCmd}"/>
+                <MenuItem Header="{l:T 'Abrir'}" FontWeight="SemiBold" Command="{Binding OpenCmd}"/>
+                <MenuItem Header="{l:T 'Abrir com...'}" Command="{Binding OpenWithCmd}"/>
+                <MenuItem Header="{l:T 'Abrir pasta'}" Command="{Binding OpenFolderCmd}"/>
                 <Separator/>
-                <MenuItem Header="Retomar" Command="{Binding ResumeCmd}"/>
-                <MenuItem Header="Parar" Command="{Binding StopCmd}"/>
-                <MenuItem Header="Baixar novamente" Command="{Binding RedownloadCmd}"/>
-                <MenuItem Header="Janela de progresso" Command="{Binding ProgressCmd}"/>
+                <MenuItem Header="{l:T 'Retomar'}" Command="{Binding ResumeCmd}"/>
+                <MenuItem Header="{l:T 'Parar'}" Command="{Binding StopCmd}"/>
+                <MenuItem Header="{l:T 'Baixar novamente'}" Command="{Binding RedownloadCmd}"/>
+                <MenuItem Header="{l:T 'Janela de progresso'}" Command="{Binding ProgressCmd}"/>
                 <Separator/>
-                <MenuItem x:Name="QueueMenu" Header="Mover para a fila"/>
-                <MenuItem Header="Renomear..." Command="{Binding RenameCmd}"/>
-                <MenuItem Header="Copiar link" Command="{Binding CopyLinkCmd}"/>
-                <MenuItem Header="Excluir..." Command="{Binding DeleteCmd}"/>
+                <MenuItem x:Name="QueueMenu" Header="{l:T 'Mover para a fila'}"/>
+                <MenuItem Header="{l:T 'Renomear...'}" Command="{Binding RenameCmd}"/>
+                <MenuItem Header="{l:T 'Copiar link'}" Command="{Binding CopyLinkCmd}"/>
+                <MenuItem Header="{l:T 'Excluir...'}" Command="{Binding DeleteCmd}"/>
                 <Separator/>
-                <MenuItem Header="Propriedades..." Command="{Binding PropertiesCmd}"/>
+                <MenuItem Header="{l:T 'Propriedades...'}" Command="{Binding PropertiesCmd}"/>
               </ContextMenu>
             </ListView.ContextMenu>
             <ListView.View>
               <GridView x:Name="Columns" AllowsColumnReorder="False">
                 <GridViewColumn Width="250">
-                  <GridViewColumnHeader Tag="Name" Content="Nome do arquivo"/>
+                  <GridViewColumnHeader Tag="Name" Content="{l:T 'Nome do arquivo'}"/>
                   <GridViewColumn.CellTemplate><DataTemplate>
                     <DockPanel ToolTip="{Binding Name}">
                       <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,7,0"/>
@@ -135,9 +138,9 @@
                     </DockPanel>
                   </DataTemplate></GridViewColumn.CellTemplate>
                 </GridViewColumn>
-                <GridViewColumn Width="86"><GridViewColumnHeader Tag="Size" Content="Tamanho"/>
+                <GridViewColumn Width="86"><GridViewColumnHeader Tag="Size" Content="{l:T 'Tamanho'}"/>
                   <GridViewColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Size}"/></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
-                <GridViewColumn Width="150"><GridViewColumnHeader Tag="Status" Content="Status"/>
+                <GridViewColumn Width="150"><GridViewColumnHeader Tag="Status" Content="{l:T 'Status'}"/>
                   <GridViewColumn.CellTemplate><DataTemplate>
                     <Grid ToolTip="{Binding Status}">
                       <ProgressBar x:Name="Bar" Value="{Binding Percent, Mode=OneWay}" Foreground="{DynamicResource BarSoft}" Visibility="Collapsed" Height="17"/>
@@ -151,15 +154,15 @@
                       </DataTrigger>
                     </DataTemplate.Triggers>
                   </DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
-                <GridViewColumn Width="98"><GridViewColumnHeader Tag="Speed" Content="Velocidade"/>
+                <GridViewColumn Width="98"><GridViewColumnHeader Tag="Speed" Content="{l:T 'Velocidade'}"/>
                   <GridViewColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Speed}"/></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
-                <GridViewColumn Width="118"><GridViewColumnHeader Tag="Eta" Content="Tempo restante"/>
+                <GridViewColumn Width="118"><GridViewColumnHeader Tag="Eta" Content="{l:T 'Tempo restante'}"/>
                   <GridViewColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Eta}"/></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
-                <GridViewColumn Width="126"><GridViewColumnHeader Tag="Date" Content="Última atividade"/>
+                <GridViewColumn Width="126"><GridViewColumnHeader Tag="Date" Content="{l:T 'Última atividade'}"/>
                   <GridViewColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Date}"/></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
-                <GridViewColumn Width="100"><GridViewColumnHeader Tag="Queue" Content="Fila"/>
+                <GridViewColumn Width="100"><GridViewColumnHeader Tag="Queue" Content="{l:T 'Fila'}"/>
                   <GridViewColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Queue}" TextTrimming="CharacterEllipsis"/></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
-                <GridViewColumn Width="140"><GridViewColumnHeader Tag="Description" Content="Descrição"/>
+                <GridViewColumn Width="140"><GridViewColumnHeader Tag="Description" Content="{l:T 'Descrição'}"/>
                   <GridViewColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Description}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Description}"/></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
               </GridView>
             </ListView.View>

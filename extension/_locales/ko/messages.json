@@ -1,0 +1,101 @@
+{
+  "description": {
+    "message": "브라우저의 다운로드를 Mestre Download Manager로 보냅니다."
+  },
+  "checking": {
+    "message": "확인 중..."
+  },
+  "autoCapture": {
+    "message": "다운로드 자동으로 가져오기"
+  },
+  "mediaTitle": {
+    "message": "이 페이지의 동영상 및 오디오"
+  },
+  "mediaNone": {
+    "message": "찾은 항목이 없습니다. 동영상을 재생한 후 다시 여세요."
+  },
+  "downloadLinks": {
+    "message": "링크 다운로드"
+  },
+  "openApp": {
+    "message": "MDM 열기"
+  },
+  "notInstalled": {
+    "message": "이 컴퓨터에서 프로그램을 찾을 수 없습니다"
+  },
+  "captureOff": {
+    "message": "MDM 옵션에서 다운로드 가져오기가 꺼져 있습니다"
+  },
+  "connected": {
+    "message": "연결됨"
+  },
+  "ready": {
+    "message": "준비됨(필요하면 MDM이 자동으로 열림)"
+  },
+  "video": {
+    "message": "동영상"
+  },
+  "audio": {
+    "message": "오디오"
+  },
+  "upTo": {
+    "message": "최대 $1"
+  },
+  "download": {
+    "message": "다운로드"
+  },
+  "sent": {
+    "message": "보냄"
+  },
+  "failed": {
+    "message": "실패"
+  },
+  "downloadVideo": {
+    "message": "동영상 다운로드"
+  },
+  "hide": {
+    "message": "숨기기"
+  },
+  "chooseQuality": {
+    "message": "화질 선택"
+  },
+  "sending": {
+    "message": "보내는 중..."
+  },
+  "sentToApp": {
+    "message": "MDM으로 보냄"
+  },
+  "sendFailed": {
+    "message": "보낼 수 없습니다"
+  },
+  "linkRefused": {
+    "message": "MDM에서 이 링크를 받아들이지 않았습니다."
+  },
+  "noContact": {
+    "message": "MDM에 연결할 수 없습니다. 프로그램이 설치되어 있는지 확인하세요."
+  },
+  "noLinks": {
+    "message": "링크를 찾을 수 없습니다."
+  },
+  "linksRefused": {
+    "message": "MDM에서 링크를 받아들이지 않았습니다."
+  },
+  "menuLink": {
+    "message": "MDM으로 링크 다운로드"
+  },
+  "menuMedia": {
+    "message": "MDM으로 다운로드"
+  },
+  "menuSelection": {
+    "message": "MDM으로 선택한 링크 다운로드"
+  },
+  "menuPage": {
+    "message": "MDM으로 모든 링크 다운로드"
+  },
+  "notAFile": {
+    "message": "이 링크는 파일이 아닙니다."
+  },
+  "pageVideo": {
+    "message": "이 동영상은 페이지에서 직접 구성됩니다. 동영상 위의 \"동영상 다운로드\" 버튼이나 MDM 아이콘을 사용하세요."
+  }
+}

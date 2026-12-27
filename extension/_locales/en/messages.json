@@ -1,0 +1,101 @@
+{
+  "description": {
+    "message": "Sends browser downloads to Mestre Download Manager."
+  },
+  "checking": {
+    "message": "Checking..."
+  },
+  "autoCapture": {
+    "message": "Take over downloads automatically"
+  },
+  "mediaTitle": {
+    "message": "Videos and audio on this page"
+  },
+  "mediaNone": {
+    "message": "None found. Play the video and open this again."
+  },
+  "downloadLinks": {
+    "message": "Download links"
+  },
+  "openApp": {
+    "message": "Open MDM"
+  },
+  "notInstalled": {
+    "message": "Program not found on this computer"
+  },
+  "captureOff": {
+    "message": "Capture is turned off in the MDM options"
+  },
+  "connected": {
+    "message": "Connected"
+  },
+  "ready": {
+    "message": "Ready (MDM opens by itself when needed)"
+  },
+  "video": {
+    "message": "Video"
+  },
+  "audio": {
+    "message": "Audio"
+  },
+  "upTo": {
+    "message": "up to $1"
+  },
+  "download": {
+    "message": "Download"
+  },
+  "sent": {
+    "message": "Sent"
+  },
+  "failed": {
+    "message": "Failed"
+  },
+  "downloadVideo": {
+    "message": "Download video"
+  },
+  "hide": {
+    "message": "Hide"
+  },
+  "chooseQuality": {
+    "message": "Choose the quality"
+  },
+  "sending": {
+    "message": "Sending..."
+  },
+  "sentToApp": {
+    "message": "Sent to MDM"
+  },
+  "sendFailed": {
+    "message": "Could not send"
+  },
+  "linkRefused": {
+    "message": "MDM did not accept this link."
+  },
+  "noContact": {
+    "message": "Could not reach MDM. Check that the program is installed."
+  },
+  "noLinks": {
+    "message": "No links found."
+  },
+  "linksRefused": {
+    "message": "MDM did not accept the links."
+  },
+  "menuLink": {
+    "message": "Download link with MDM"
+  },
+  "menuMedia": {
+    "message": "Download with MDM"
+  },
+  "menuSelection": {
+    "message": "Download selected links with MDM"
+  },
+  "menuPage": {
+    "message": "Download all links with MDM"
+  },
+  "notAFile": {
+    "message": "This link is not a file."
+  },
+  "pageVideo": {
+    "message": "This video is assembled by the page. Use the \"Download video\" button over it or the MDM icon."
+  }
+}

@@ -10,9 +10,9 @@ public partial class AccountsWindow : Window
     private sealed record Row(Account Account)
     {
         public string Site => Account.Site;
-        public string Kind => Account.Type == AccountType.Password ? "Usuário e senha" : "Sessão do site";
+        public string Kind => Account.Type == AccountType.Password ? T("Usuário e senha") : T("Sessão do site");
         public string User => Account.Username ?? "";
-        public string State => !Account.Enabled ? "Desativada" : Account.Type == AccountType.BrowserSession ? $"Desde {Account.UpdatedAt:dd/MM/yyyy}" : "Ativa";
+        public string State => !Account.Enabled ? T("Desativada") : Account.Type == AccountType.BrowserSession ? F("Desde {0:d}", Account.UpdatedAt) : T("Ativa");
     }
 
     private static AccountStore Store => App.Manager.Accounts;
@@ -36,8 +36,8 @@ public partial class AccountsWindow : Window
     private void UpdateButtons()
     {
         EditButton.IsEnabled = ToggleButton.IsEnabled = RemoveButton.IsEnabled = Current is not null;
-        EditButton.Content = Current?.Type == AccountType.BrowserSession ? "Entrar de novo..." : "Editar...";
-        ToggleButton.Content = Current is { Enabled: false } ? "Ativar" : "Desativar";
+        EditButton.Content = Current?.Type == AccountType.BrowserSession ? T("Entrar de novo...") : T("Editar...");
+        ToggleButton.Content = Current is { Enabled: false } ? T("Ativar") : T("Desativar");
     }
 
     private void OnSelect(object sender, SelectionChangedEventArgs e) => UpdateButtons();
@@ -66,7 +66,7 @@ public partial class AccountsWindow : Window
     private void OnRemove(object sender, RoutedEventArgs e)
     {
         var a = Current!;
-        if (!Dialogs.Confirm($"Excluir a conta de {a.Site}?")) return;
+        if (!Dialogs.Confirm(F("Excluir a conta de {0}?", a.Site))) return;
         Store.Remove(a);
         try { if (Directory.Exists(a.ProfileDir)) Directory.Delete(a.ProfileDir, true); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log.Write("Perfil da conta: " + ex.Message); }

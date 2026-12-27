@@ -21,7 +21,8 @@ try
         Process.Start(new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "MDM.exe"), "--background") { UseShellExecute = true })?.Dispose();
         answer = await Ipc.SendAsync(message, 20_000);
     }
-    reply = answer ?? new IpcReply { Ok = type == "ping", Error = type == "ping" ? null : updating ? "O MDM está sendo atualizado. Tente de novo em instantes." : "O MDM não respondeu" };
+    if (answer is null) Lang.Use(JsonStore.Load<Settings>(AppPaths.Settings).Language);
+    reply = answer ?? new IpcReply { Ok = type == "ping", Error = type == "ping" ? null : updating ? T("O MDM está sendo atualizado. Tente de novo em instantes.") : T("O MDM não respondeu") };
     reply.Running = answer is not null;
 }
 catch (Exception ex)

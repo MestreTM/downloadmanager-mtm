@@ -27,7 +27,7 @@ internal sealed class HttpDownloader(DownloadItem item, DownloadManager manager,
         {
             try { await RunOnceAsync(ct).ConfigureAwait(false); return; }
             catch (RestartException) when (attempt == 0) { Reset(); }
-            catch (RestartException) { throw new DownloadException("O servidor mudou o arquivo durante o download"); }
+            catch (RestartException) { throw new DownloadException(T("O servidor mudou o arquivo durante o download")); }
         }
     }
 
@@ -81,7 +81,7 @@ internal sealed class HttpDownloader(DownloadItem item, DownloadManager manager,
 
                 lock (item.SegLock)
                 {
-                    if (item.LiveSegments.Any(s => !s.Done)) throw new DownloadException("O download terminou incompleto");
+                    if (item.LiveSegments.Any(s => !s.Done)) throw new DownloadException(T("O download terminou incompleto"));
                     if (item.TotalBytes < 0) item.TotalBytes = item.LiveSegments[0].Position;
                 }
                 RandomAccess.SetLength(_file, item.TotalBytes);
@@ -155,7 +155,7 @@ internal sealed class HttpDownloader(DownloadItem item, DownloadManager manager,
     }
 
     private static DownloadException UnexpectedPage() =>
-        new("O servidor enviou uma página em vez do arquivo. O link expirou ou é preciso fazer login no site");
+        new(T("O servidor enviou uma página em vez do arquivo. O link expirou ou é preciso fazer login no site"));
 
     private bool TryAlternateSource()
     {
@@ -172,7 +172,7 @@ internal sealed class HttpDownloader(DownloadItem item, DownloadManager manager,
 
     private async Task<HttpResponseMessage> OpenSegmentAsync(Segment seg, CancellationToken ct)
     {
-        seg.State = "Conectando...";
+        seg.State = T("Conectando...");
         var target = _resolved ?? _source;
         var (response, uri) = item.Resumable
             ? await http.GetAsync(target, seg.Position, seg.End, ct).ConfigureAwait(false)
@@ -201,7 +201,7 @@ internal sealed class HttpDownloader(DownloadItem item, DownloadManager manager,
         catch { response.Dispose(); throw; }
     }
 
-    private static DownloadException Changed() => new("O arquivo mudou no servidor. Use \"Baixar novamente\" para recomeçar");
+    private static DownloadException Changed() => new(T("O arquivo mudou no servidor. Use \"Baixar novamente\" para recomeçar"));
 
     private async Task WorkerAsync(Segment? seg, HttpResponseMessage? response, CancellationTokenSource cts)
     {
@@ -241,7 +241,7 @@ internal sealed class HttpDownloader(DownloadItem item, DownloadManager manager,
                         else if (seg.Position > before) failures = 0;
                         if (++failures > _retries) throw;
                         var wait = HttpSession.Backoff(failures, ex);
-                        seg.State = $"Sem resposta. Nova tentativa em {wait.TotalSeconds:0} s ({failures}/{_retries})";
+                        seg.State = F("Sem resposta. Nova tentativa em {0:0} s ({1}/{2})", wait.TotalSeconds, failures, _retries);
                         if (failures >= 3) _resolved = null;
                         await Task.Delay(wait, ct).ConfigureAwait(false);
                     }
@@ -251,7 +251,7 @@ internal sealed class HttpDownloader(DownloadItem item, DownloadManager manager,
                         response = null;
                     }
                 }
-                seg.State = "Concluído";
+                seg.State = T("Concluído");
                 lock (item.SegLock) seg.Busy = false;
                 seg = null;
             }
@@ -300,7 +300,7 @@ internal sealed class HttpDownloader(DownloadItem item, DownloadManager manager,
 
     private async Task PumpAsync(Segment seg, HttpResponseMessage response, CancellationToken ct)
     {
-        seg.State = "Recebendo dados...";
+        seg.State = T("Recebendo dados...");
         await using var stream = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
         using var readCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var buffer = new byte[BufferSize];
@@ -315,7 +315,7 @@ internal sealed class HttpDownloader(DownloadItem item, DownloadManager manager,
                     if (seg.End < 0) seg.End = seg.Position;
                     if (seg.Done) return;
                 }
-                throw new IOException("A conexão foi encerrada antes do fim");
+                throw new IOException(T("A conexão foi encerrada antes do fim"));
             }
 
             long position;
@@ -339,11 +339,11 @@ internal sealed class HttpDownloader(DownloadItem item, DownloadManager manager,
 
     internal static DownloadException DiskError(Exception ex) => new((ex.HResult & 0xFFFF) switch
     {
-        0x70 or 0x27 => "Não há espaço suficiente no disco",
-        0xDF => "O arquivo é grande demais para este disco (formato FAT32 aceita até 4 GB)",
-        0x05 => "Sem permissão para gravar nesta pasta",
-        0x20 => "O arquivo está sendo usado por outro programa",
-        _ => "Erro ao gravar no disco: " + ex.Message,
+        0x70 or 0x27 => T("Não há espaço suficiente no disco"),
+        0xDF => T("O arquivo é grande demais para este disco (formato FAT32 aceita até 4 GB)"),
+        0x05 => T("Sem permissão para gravar nesta pasta"),
+        0x20 => T("O arquivo está sendo usado por outro programa"),
+        _ => F("Erro ao gravar no disco: {0}", ex.Message),
     }, ex);
 
     private sealed class RestartException : Exception;

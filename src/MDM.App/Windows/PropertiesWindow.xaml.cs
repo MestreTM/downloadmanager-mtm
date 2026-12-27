@@ -24,13 +24,13 @@ public partial class PropertiesWindow : Window
         ConnBox.SelectedItem = OptionsWindow.ConnectionChoices.MinBy(c => Math.Abs(c - (item.Connections > 0 ? item.Connections : App.Manager.Settings.Connections)));
         // Trocar o endereço no meio da transferência não teria efeito; pede para pausar antes.
         UrlBox.IsReadOnly = item.IsActive;
-        if (item.IsActive) UrlBox.ToolTip = "Pause o download para trocar o endereço";
+        if (item.IsActive) UrlBox.ToolTip = T("Pause o download para trocar o endereço");
     }
 
     private void OnOk(object sender, RoutedEventArgs e)
     {
         var url = UrlBox.Text.Trim();
-        if (!DownloadManager.IsSupportedUrl(url)) { Dialogs.Error("O endereço não é válido."); return; }
+        if (!DownloadManager.IsSupportedUrl(url)) { Dialogs.Error(T("O endereço não é válido.")); return; }
         if (!_item.IsActive && url != _item.Url)
         {
             _item.Url = url;

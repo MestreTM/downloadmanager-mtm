@@ -20,7 +20,7 @@ public partial class FileInfoWindow : Window
         QueueBox.SelectedIndex = 0;
         SetName(item.FileName);
         SizeText.Text = knownSize > 0 ? Format.Size(knownSize) : "";
-        ResumeText.Text = "Consultando...";
+        ResumeText.Text = T("Consultando...");
         Loaded += (_, _) => { ShowPathEnd(); _ = ProbeAsync(); };
         Closed += (_, _) => _cts.Cancel();
     }
@@ -55,19 +55,19 @@ public partial class FileInfoWindow : Window
         if (p.Error is not null)
         {
             ResumeText.Text = "";
-            Warn(p.Error + (p.AuthRequired ? "." : ". Você pode iniciar mesmo assim ou deixar para depois."));
+            Warn(p.AuthRequired ? p.Error + "." : F("{0}. Você pode iniciar mesmo assim ou deixar para depois.", p.Error));
             return;
         }
         Warn(p.IsPage && Path.GetExtension(_item.FileName).ToLowerInvariant() is not (".html" or ".htm")
-            ? "Este endereço abre uma página da internet, não um arquivo. Se o site exige login, use a extensão do navegador ou cadastre em Contas." : null);
+            ? T("Este endereço abre uma página da internet, não um arquivo. Se o site exige login, use a extensão do navegador ou cadastre em Contas.") : null);
 
         _item.Kind = p.Kind;
         _item.TotalBytes = p.Total;
         // O nome vindo do navegador tem prioridade; o consultado só completa quando ele não existe.
         if (_item.AutoName && !_userEditedPath) SetName(p.FileName);
         if (p.Total >= 0) SizeText.Text = Format.Size(p.Total);
-        else if (SizeText.Text.Length == 0) SizeText.Text = p.Kind == DownloadKind.Hls ? "Vídeo em partes" : "Tamanho não informado";
-        ResumeText.Text = p.Resumable ? "Pode ser pausado e retomado" : "O servidor não permite retomar";
+        else if (SizeText.Text.Length == 0) SizeText.Text = p.Kind == DownloadKind.Hls ? T("Vídeo em partes") : T("Tamanho não informado");
+        ResumeText.Text = p.Resumable ? T("Pode ser pausado e retomado") : T("O servidor não permite retomar");
         if (p.Variants.Count > 0)
         {
             QualityLabel.Visibility = QualityBox.Visibility = Visibility.Visible;
@@ -78,7 +78,7 @@ public partial class FileInfoWindow : Window
 
     private void OnQuality(object sender, SelectionChangedEventArgs e)
     {
-        if (QualityBox.SelectedItem is HlsVariant v) SizeText.Text = v.Size > 0 ? "≈ " + Format.Size(v.Size) : "Vídeo em partes";
+        if (QualityBox.SelectedItem is HlsVariant v) SizeText.Text = v.Size > 0 ? "≈ " + Format.Size(v.Size) : T("Vídeo em partes");
     }
 
     private void Warn(string? message)
@@ -99,7 +99,7 @@ public partial class FileInfoWindow : Window
 
     private void OnBrowse(object sender, RoutedEventArgs e)
     {
-        var d = new Microsoft.Win32.SaveFileDialog { Title = "Salvar como", FileName = Path.GetFileName(PathBox.Text), Filter = "Todos os arquivos|*.*", OverwritePrompt = false };
+        var d = new Microsoft.Win32.SaveFileDialog { Title = T("Salvar como"), FileName = Path.GetFileName(PathBox.Text), Filter = T("Todos os arquivos|*.*"), OverwritePrompt = false };
         var folder = Path.GetDirectoryName(PathBox.Text);
         while (!string.IsNullOrEmpty(folder) && !Directory.Exists(folder)) folder = Path.GetDirectoryName(folder);
         if (!string.IsNullOrEmpty(folder)) d.InitialDirectory = folder;
@@ -113,7 +113,7 @@ public partial class FileInfoWindow : Window
         _item.Password = PassBox.Password;
         if (SaveLogin.IsChecked == true)
             App.Manager.Accounts.Save(new Account { Site = Account.NormalizeSite(_item.Url), Username = _item.Username, Password = PassBox.Password });
-        ResumeText.Text = "Consultando...";
+        ResumeText.Text = T("Consultando...");
         _ = ProbeAsync();
     }
 
@@ -130,7 +130,7 @@ public partial class FileInfoWindow : Window
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { }
         if (string.IsNullOrEmpty(folder) || !Path.IsPathRooted(PathBox.Text.Trim()) || string.IsNullOrWhiteSpace(name))
         {
-            Dialogs.Error("Informe uma pasta e um nome de arquivo válidos.");
+            Dialogs.Error(T("Informe uma pasta e um nome de arquivo válidos."));
             return false;
         }
 

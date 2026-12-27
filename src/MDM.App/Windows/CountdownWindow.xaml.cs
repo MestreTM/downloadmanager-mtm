@@ -15,7 +15,7 @@ public partial class CountdownWindow : Window
     {
         _action = action;
         InitializeComponent();
-        NowButton.Content = action switch { QueueEndAction.Shutdown => "Desligar agora", QueueEndAction.Sleep => "Suspender agora", QueueEndAction.Hibernate => "Hibernar agora", _ => "Sair agora" };
+        NowButton.Content = action switch { QueueEndAction.Shutdown => T("Desligar agora"), QueueEndAction.Sleep => T("Suspender agora"), QueueEndAction.Hibernate => T("Hibernar agora"), _ => T("Sair agora") };
         _timer.Tick += (_, _) => { if (--_left <= 0) Run(); else UpdateText(); };
         _timer.Start();
         Closed += (_, _) => _timer.Stop();
@@ -24,8 +24,8 @@ public partial class CountdownWindow : Window
 
     private void UpdateText() => Info.Text = _action switch
     {
-        QueueEndAction.Shutdown => "O computador será desligado", QueueEndAction.Sleep => "O computador será suspenso", QueueEndAction.Hibernate => "O computador vai hibernar", _ => "O MDM será fechado",
-    } + $" em {_left} segundos.";
+        QueueEndAction.Shutdown => F("O computador será desligado em {0} segundos.", _left), QueueEndAction.Sleep => F("O computador será suspenso em {0} segundos.", _left), QueueEndAction.Hibernate => F("O computador vai hibernar em {0} segundos.", _left), _ => F("O MDM será fechado em {0} segundos.", _left),
+    };
 
     private async void Run()
     {

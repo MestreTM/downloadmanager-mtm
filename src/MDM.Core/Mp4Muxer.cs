@@ -46,7 +46,7 @@ internal static class Mp4Muxer
 {
     private const uint MovieScale = 1000;
 
-    internal static DownloadException Unsupported(string what) => new($"Não foi possível juntar áudio e imagem deste vídeo ({what})");
+    internal static DownloadException Unsupported(string what) => new(F("Não foi possível juntar áudio e imagem deste vídeo ({0})", what));
 
     public static long Mux(string output, List<MuxPart> video, List<MuxPart> audio, string tempDir, CancellationToken ct, long wideFrom = uint.MaxValue - 256L * 1024 * 1024)
     {
@@ -57,7 +57,7 @@ internal static class Mp4Muxer
         }
         catch (Exception ex) when (ex is IndexOutOfRangeException or ArgumentException or OverflowException or EndOfStreamException)
         {
-            throw new DownloadException("Não foi possível juntar áudio e imagem deste vídeo (dados inválidos)", ex);
+            throw new DownloadException(T("Não foi possível juntar áudio e imagem deste vídeo (dados inválidos)"), ex);
         }
     }
 
@@ -69,7 +69,7 @@ internal static class Mp4Muxer
             ? TsReader.Read(parts, handler, Path.Combine(tempDir, handler + ".es"), ct)
             : Fmp4Reader.Read(parts, handler, ct);
         track.Runs.RemoveAll(r => r.Samples.Count == 0);
-        if (track.Runs.Count == 0) throw Unsupported(handler == "vide" ? "sem imagem" : "sem áudio");
+        if (track.Runs.Count == 0) throw Unsupported(handler == "vide" ? T("sem imagem") : T("sem áudio"));
         return track;
     }
 
@@ -351,11 +351,11 @@ internal static class Fmp4Reader
                 long size = U(header, 0);
                 if (size == 1 && got >= 16) size = L(header, 8);
                 else if (size == 0) size = file.Length - at;
-                if (size < 8 || at + size > file.Length) throw Mp4Muxer.Unsupported("trecho incompleto");
+                if (size < 8 || at + size > file.Length) throw Mp4Muxer.Unsupported(T("trecho incompleto"));
                 var type = Encoding.ASCII.GetString(header, 4, 4);
                 if (type is "moov" or "moof")
                 {
-                    if (size > 64 * 1024 * 1024) throw Mp4Muxer.Unsupported("cabeçalho grande demais");
+                    if (size > 64 * 1024 * 1024) throw Mp4Muxer.Unsupported(T("cabeçalho grande demais"));
                     var data = new byte[size];
                     file.Position = at;
                     file.ReadExactly(data);
@@ -366,7 +366,7 @@ internal static class Fmp4Reader
                 at += size;
             }
         }
-        return state.Track ?? throw Mp4Muxer.Unsupported("formato desconhecido");
+        return state.Track ?? throw Mp4Muxer.Unsupported(T("formato desconhecido"));
     }
 
     private static void Header(State state, byte[] d, Atom moov, string handler)
@@ -378,7 +378,7 @@ internal static class Fmp4Reader
 
             var scale = U(d, mdhd.Start + (d[mdhd.Start] == 1 ? 20 : 12));
             state.Id = U(d, tkhd.Start + (d[tkhd.Start] == 1 ? 20 : 12));
-            if (scale == 0 || (state.Track is not null && state.Track.Timescale != scale)) throw Mp4Muxer.Unsupported("relógio varia entre os trechos");
+            if (scale == 0 || (state.Track is not null && state.Track.Timescale != scale)) throw Mp4Muxer.Unsupported(T("relógio varia entre os trechos"));
 
             if (state.Track is null)
             {
@@ -400,7 +400,7 @@ internal static class Fmp4Reader
             state.EntryMap = [];
             foreach (var entry in Children(d, stsd.Start + 8, stsd.End))
             {
-                if (entry.Type is "encv" or "enca") throw new DownloadException("Este vídeo é protegido por DRM e não pode ser baixado");
+                if (entry.Type is "encv" or "enca") throw new DownloadException(T("Este vídeo é protegido por DRM e não pode ser baixado"));
                 var bytes = d[entry.Header..entry.End];
                 var known = state.Track.Entries.FindIndex(e => e.AsSpan().SequenceEqual(bytes));
                 if (known < 0) { state.Track.Entries.Add(bytes); known = state.Track.Entries.Count - 1; }
@@ -413,12 +413,12 @@ internal static class Fmp4Reader
                     (state.Duration, state.Size, state.Flags) = (U(d, trex.Start + 12), U(d, trex.Start + 16), U(d, trex.Start + 20));
             return;
         }
-        throw Mp4Muxer.Unsupported(handler == "vide" ? "sem imagem" : "sem áudio");
+        throw Mp4Muxer.Unsupported(handler == "vide" ? T("sem imagem") : T("sem áudio"));
     }
 
     private static void Fragment(State state, byte[] d, Atom moof, MuxPart part, long moofAt, long fileLength)
     {
-        if (state.Track is not { } track) throw Mp4Muxer.Unsupported("cabeçalho ausente");
+        if (state.Track is not { } track) throw Mp4Muxer.Unsupported(T("cabeçalho ausente"));
         foreach (var traf in Children(d, moof.Start, moof.End).Where(a => a.Type == "traf"))
         {
             if (Child(d, traf, "tfhd") is not { } tfhd || U(d, tfhd.Start + 4) != state.Id) continue;
@@ -454,7 +454,7 @@ internal static class Fmp4Reader
                     if ((flags & 0x800) != 0) { s.Cts = (int)U(d, at); at += 4; }
                     s.Size = checked((int)bytes);
                     s.Sync = (f & 0x10000) == 0;
-                    if (position < 0 || position + s.Size > fileLength) throw Mp4Muxer.Unsupported("trecho incompleto");
+                    if (position < 0 || position + s.Size > fileLength) throw Mp4Muxer.Unsupported(T("trecho incompleto"));
                     run.Samples.Add(s);
                     position += s.Size;
                     state.Next += s.Duration;
@@ -496,7 +496,7 @@ internal static class TsReader
 
             if (video)
             {
-                if (data.Length == 0 || data[0] != 0x47) throw Mp4Muxer.Unsupported("formato da imagem desconhecido");
+                if (data.Length == 0 || data[0] != 0x47) throw Mp4Muxer.Unsupported(T("formato da imagem desconhecido"));
                 var frames = Demux(data, true);
                 if (frames.Count == 0) continue;
                 var run = new MuxRun { File = esFile, Group = part.Group };
@@ -556,7 +556,7 @@ internal static class TsReader
                 if (track.Entries.Count == 0)
                 {
                     int profile = (aac[at + 2] >> 6) + 1, rate = aac[at + 2] >> 2 & 15, channels = (aac[at + 2] & 1) << 2 | aac[at + 3] >> 6;
-                    if (rate >= Rates.Length) throw Mp4Muxer.Unsupported("áudio desconhecido");
+                    if (rate >= Rates.Length) throw Mp4Muxer.Unsupported(T("áudio desconhecido"));
                     track.Timescale = (uint)Rates[rate];
                     track.Entries.Add(Mp4a(profile, rate, channels));
                 }
@@ -570,10 +570,10 @@ internal static class TsReader
             track.Runs.Add(frame);
         }
 
-        if (track.Runs.Count == 0) throw Mp4Muxer.Unsupported(video ? "a imagem não é H.264" : "o áudio não é AAC");
+        if (track.Runs.Count == 0) throw Mp4Muxer.Unsupported(video ? T("a imagem não é H.264") : T("o áudio não é AAC"));
         if (video)
         {
-            if (sps is null || pps is null) throw Mp4Muxer.Unsupported("a imagem não é H.264");
+            if (sps is null || pps is null) throw Mp4Muxer.Unsupported(T("a imagem não é H.264"));
             var info = Sps.Parse(sps);
             track.Width = (uint)info.Width << 16;
             track.Height = (uint)info.Height << 16;

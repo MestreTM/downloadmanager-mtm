@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net.Http.Headers;
 using System.Runtime.CompilerServices;
 using Mdm.Core;
@@ -7,7 +8,12 @@ namespace Mdm.Tests;
 internal static class Init
 {
     [ModuleInitializer]
-    internal static void Run() => Environment.SetEnvironmentVariable("MDM_DATA_DIR", Path.Combine(Path.GetTempPath(), "mdm-tests-" + Guid.NewGuid().ToString("N")));
+    internal static void Run()
+    {
+        Environment.SetEnvironmentVariable("MDM_DATA_DIR", Path.Combine(Path.GetTempPath(), "mdm-tests-" + Guid.NewGuid().ToString("N")));
+        // Números e datas iguais em qualquer computador: os testes comparam textos como "0,7 Mbps".
+        CultureInfo.CurrentCulture = CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("pt-BR");
+    }
 }
 
 // Cada DownloadManager carrega a lista gravada na pasta de dados: classes que a compartilham não podem rodar ao mesmo tempo.

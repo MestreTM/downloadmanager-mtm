@@ -1,0 +1,101 @@
+{
+  "description": {
+    "message": "Передает загрузки браузера в Mestre Download Manager."
+  },
+  "checking": {
+    "message": "Проверка..."
+  },
+  "autoCapture": {
+    "message": "Перехватывать загрузки автоматически"
+  },
+  "mediaTitle": {
+    "message": "Видео и аудио на этой странице"
+  },
+  "mediaNone": {
+    "message": "Ничего не найдено. Запустите видео и откройте это окно снова."
+  },
+  "downloadLinks": {
+    "message": "Скачать ссылки"
+  },
+  "openApp": {
+    "message": "Открыть MDM"
+  },
+  "notInstalled": {
+    "message": "Программа не найдена на этом компьютере"
+  },
+  "captureOff": {
+    "message": "Перехват отключен в настройках MDM"
+  },
+  "connected": {
+    "message": "Подключено"
+  },
+  "ready": {
+    "message": "Готово (MDM откроется сам, когда понадобится)"
+  },
+  "video": {
+    "message": "Видео"
+  },
+  "audio": {
+    "message": "Аудио"
+  },
+  "upTo": {
+    "message": "до $1"
+  },
+  "download": {
+    "message": "Скачать"
+  },
+  "sent": {
+    "message": "Отправлено"
+  },
+  "failed": {
+    "message": "Ошибка"
+  },
+  "downloadVideo": {
+    "message": "Скачать видео"
+  },
+  "hide": {
+    "message": "Скрыть"
+  },
+  "chooseQuality": {
+    "message": "Выберите качество"
+  },
+  "sending": {
+    "message": "Отправка..."
+  },
+  "sentToApp": {
+    "message": "Отправлено в MDM"
+  },
+  "sendFailed": {
+    "message": "Не удалось отправить"
+  },
+  "linkRefused": {
+    "message": "MDM не принял эту ссылку."
+  },
+  "noContact": {
+    "message": "Не удалось связаться с MDM. Проверьте, установлена ли программа."
+  },
+  "noLinks": {
+    "message": "Ссылки не найдены."
+  },
+  "linksRefused": {
+    "message": "MDM не принял ссылки."
+  },
+  "menuLink": {
+    "message": "Скачать ссылку с помощью MDM"
+  },
+  "menuMedia": {
+    "message": "Скачать с помощью MDM"
+  },
+  "menuSelection": {
+    "message": "Скачать выбранные ссылки с помощью MDM"
+  },
+  "menuPage": {
+    "message": "Скачать все ссылки с помощью MDM"
+  },
+  "notAFile": {
+    "message": "Эта ссылка ведет не на файл."
+  },
+  "pageVideo": {
+    "message": "Это видео собирается самой страницей. Используйте кнопку «Скачать видео» поверх него или значок MDM."
+  }
+}

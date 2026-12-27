@@ -11,7 +11,7 @@ namespace Mdm.App.Windows;
 
 public partial class BatchWindow : Window
 {
-    private const string AllTypes = "Todos os tipos", KnownTypes = "Só arquivos conhecidos";
+    private static readonly string AllTypes = T("Todos os tipos"), KnownTypes = T("Só arquivos conhecidos");
 
     private sealed class LinkRow : Observable
     {
@@ -19,6 +19,7 @@ public partial class BatchWindow : Window
         public required BrowserDownload Source { get; init; }
         public required string Name { get; init; }
         public required string Category { get; init; }
+        public string CategoryDisplay => Mdm.Core.Category.DisplayOf(Category);
         public bool Checked { get => _checked; set { Set(ref _checked, value); CheckedChanged?.Invoke(); } }
         public Action? CheckedChanged;
     }
@@ -34,7 +35,7 @@ public partial class BatchWindow : Window
         Links.ItemsSource = _view;
         QueueBox.ItemsSource = App.Manager.Queues;
         QueueBox.SelectedIndex = 0;
-        TypeBox.ItemsSource = new[] { AllTypes, KnownTypes }.Concat(App.Manager.Settings.Categories.Select(c => c.Name)).ToList();
+        TypeBox.ItemsSource = new[] { AllTypes, KnownTypes }.Concat(App.Manager.Settings.Categories.Select(c => c.Display)).ToList();
         AddLinks(items);
         // Vindo de uma página inteira, começa mostrando os arquivos em vez de links de navegação.
         TypeBox.SelectedItem = _rows.Any(r => r.Category != Settings.General) && _rows.Any(r => r.Category == Settings.General) ? KnownTypes : AllTypes;
@@ -60,7 +61,7 @@ public partial class BatchWindow : Window
     }
 
     private bool Matches(LinkRow r) =>
-        (TypeBox.SelectedItem as string) switch { null or AllTypes => true, KnownTypes => r.Category != Settings.General, var c => r.Category == c }
+        (TypeBox.SelectedIndex switch { <= 0 => true, 1 => r.Category != Settings.General, _ => r.CategoryDisplay == (string)TypeBox.SelectedItem })
         && (FilterBox.Text.Trim() is not { Length: > 0 } f || r.Name.Contains(f, StringComparison.CurrentCultureIgnoreCase) || r.Source.Url.Contains(f, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Só vale o que está marcado e visível: nada é baixado escondido por um filtro.</summary>
@@ -69,14 +70,14 @@ public partial class BatchWindow : Window
     private void UpdateCount()
     {
         var n = Chosen.Count;
-        CountText.Text = _rows.Count == 0 ? "Nenhum link na lista" : $"{n} de {_rows.Count} marcados";
+        CountText.Text = _rows.Count == 0 ? T("Nenhum link na lista") : F("{0} de {1} marcados", n, _rows.Count);
         StartButton.IsEnabled = LaterButton.IsEnabled = n > 0;
     }
 
     private void OnParse(object sender, RoutedEventArgs e)
     {
         var urls = FindUrls(LinksBox.Text);
-        if (urls.Count == 0) { Dialogs.Error("Nenhum link encontrado no texto. Os links devem começar com http://, https:// ou ftp://."); return; }
+        if (urls.Count == 0) { Dialogs.Error(T("Nenhum link encontrado no texto. Os links devem começar com http://, https:// ou ftp://.")); return; }
         AddLinks(urls.Select(u => new BrowserDownload { Url = u }));
         LinksBox.Clear();
     }
@@ -84,10 +85,10 @@ public partial class BatchWindow : Window
     private void OnPattern(object sender, RoutedEventArgs e)
     {
         var pattern = PatternBox.Text.Trim();
-        if (pattern.Count(c => c == '*') != 1 || !DownloadManager.IsSupportedUrl(pattern.Replace('*', '1'))) { Dialogs.Error("Use um endereço completo com um único asterisco (*)."); return; }
+        if (pattern.Count(c => c == '*') != 1 || !DownloadManager.IsSupportedUrl(pattern.Replace('*', '1'))) { Dialogs.Error(T("Use um endereço completo com um único asterisco (*).")); return; }
         if (!int.TryParse(FromBox.Text, out var from) || !int.TryParse(ToBox.Text, out var to) || !int.TryParse(DigitsBox.Text, out var digits) || from < 0 || to < from || to - from >= 5000 || digits is < 1 or > 10)
         {
-            Dialogs.Error("Confira os números: o final deve ser maior que o início, com no máximo 5000 arquivos.");
+            Dialogs.Error(T("Confira os números: o final deve ser maior que o início, com no máximo 5000 arquivos."));
             return;
         }
         AddLinks(Enumerable.Range(from, to - from + 1).Select(n => new BrowserDownload { Url = pattern.Replace("*", n.ToString("D" + digits)) }));

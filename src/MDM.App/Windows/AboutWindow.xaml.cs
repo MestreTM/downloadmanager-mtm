@@ -7,7 +7,7 @@ public partial class AboutWindow : Window
     public AboutWindow()
     {
         InitializeComponent();
-        VersionText.Text = "Versão " + App.Version;
+        VersionText.Text = F("Versão {0}", App.Version);
     }
 
     private void OnUpdate(object sender, RoutedEventArgs e) { Close(); App.ShowUpdate(); }

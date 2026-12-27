@@ -1,0 +1,101 @@
+{
+  "description": {
+    "message": "将浏览器的下载发送到 Mestre Download Manager。"
+  },
+  "checking": {
+    "message": "正在检查..."
+  },
+  "autoCapture": {
+    "message": "自动接管下载"
+  },
+  "mediaTitle": {
+    "message": "此页面上的视频和音频"
+  },
+  "mediaNone": {
+    "message": "未找到。请播放视频，然后重新打开此窗口。"
+  },
+  "downloadLinks": {
+    "message": "下载链接"
+  },
+  "openApp": {
+    "message": "打开 MDM"
+  },
+  "notInstalled": {
+    "message": "在此电脑上找不到程序"
+  },
+  "captureOff": {
+    "message": "MDM 选项中已关闭下载接管"
+  },
+  "connected": {
+    "message": "已连接"
+  },
+  "ready": {
+    "message": "就绪（MDM 会在需要时自动打开）"
+  },
+  "video": {
+    "message": "视频"
+  },
+  "audio": {
+    "message": "音频"
+  },
+  "upTo": {
+    "message": "最高 $1"
+  },
+  "download": {
+    "message": "下载"
+  },
+  "sent": {
+    "message": "已发送"
+  },
+  "failed": {
+    "message": "失败"
+  },
+  "downloadVideo": {
+    "message": "下载视频"
+  },
+  "hide": {
+    "message": "隐藏"
+  },
+  "chooseQuality": {
+    "message": "选择画质"
+  },
+  "sending": {
+    "message": "正在发送..."
+  },
+  "sentToApp": {
+    "message": "已发送到 MDM"
+  },
+  "sendFailed": {
+    "message": "无法发送"
+  },
+  "linkRefused": {
+    "message": "MDM 未接受此链接。"
+  },
+  "noContact": {
+    "message": "无法连接到 MDM。请检查程序是否已安装。"
+  },
+  "noLinks": {
+    "message": "未找到链接。"
+  },
+  "linksRefused": {
+    "message": "MDM 未接受这些链接。"
+  },
+  "menuLink": {
+    "message": "使用 MDM 下载链接"
+  },
+  "menuMedia": {
+    "message": "使用 MDM 下载"
+  },
+  "menuSelection": {
+    "message": "使用 MDM 下载所选链接"
+  },
+  "menuPage": {
+    "message": "使用 MDM 下载所有链接"
+  },
+  "notAFile": {
+    "message": "此链接不是文件。"
+  },
+  "pageVideo": {
+    "message": "此视频由网页拼接而成。请使用视频上的“下载视频”按钮或 MDM 图标。"
+  }
+}

@@ -153,6 +153,8 @@ public sealed class DownloadQueue
     public DateTime? LastStart { get; set; }
     public DateTime? LastStop { get; set; }
     [JsonIgnore] public bool Running { get; set; }
+    /// <summary>Nome para mostrar: a fila que vem com o programa acompanha o idioma, até ser renomeada.</summary>
+    [JsonIgnore] public string Display => Id == MainId && Name == "Fila principal" ? T(Name) : Name;
 }
 
 public sealed class Category
@@ -160,6 +162,11 @@ public sealed class Category
     public string Name { get; set; } = "";
     public string Folder { get; set; } = "";
     public List<string> Extensions { get; set; } = [];
+
+    private static readonly HashSet<string> BuiltIn = [N("Geral"), "Compactados", "Documentos", "Músicas", "Programas", "Vídeos"];
+    /// <summary>As categorias que vêm com o programa acompanham o idioma; as criadas pelo usuário ficam como ele escreveu.</summary>
+    public static string DisplayOf(string name) => BuiltIn.Contains(name) ? T(name) : name;
+    [JsonIgnore] public string Display => DisplayOf(Name);
 }
 
 public enum ProxyMode { None, System, Manual }
@@ -179,6 +186,9 @@ public sealed class Settings
     public bool PlaySounds { get; set; } = true;
     public bool TrayHintShown { get; set; }
     public bool ExtensionWizardShown { get; set; }
+
+    /// <summary>Código do idioma, ou "auto" para seguir o Windows.</summary>
+    public string Language { get; set; } = Lang.Auto;
 
     // Atualizações
     public UpdateMode Updates { get; set; } = UpdateMode.Auto;
@@ -242,11 +252,11 @@ public sealed class Settings
             Categories =
             [
                 Make(General, null, ""),
-                Make("Compactados", "Compactados", "zip rar 7z gz tgz bz2 xz tar zst cab arj lzh ace z iso img"),
-                Make("Documentos", "Documentos", "pdf doc docx odt rtf xls xlsx ods ppt pptx odp epub mobi csv"),
-                Make("Músicas", "Músicas", "mp3 wav wma flac ogg oga m4a aac opus mid aif aiff"),
-                Make("Programas", "Programas", "exe msi msix msixbundle appx appxbundle apk xapk jar deb rpm dmg pkg appimage"),
-                Make("Vídeos", "Vídeos", "mp4 mkv avi mov wmv flv webm mpg mpeg m4v 3gp ts m2ts ogv vob"),
+                Make(N("Compactados"), T("Compactados"), "zip rar 7z gz tgz bz2 xz tar zst cab arj lzh ace z iso img"),
+                Make(N("Documentos"), T("Documentos"), "pdf doc docx odt rtf xls xlsx ods ppt pptx odp epub mobi csv"),
+                Make(N("Músicas"), T("Músicas"), "mp3 wav wma flac ogg oga m4a aac opus mid aif aiff"),
+                Make(N("Programas"), T("Programas"), "exe msi msix msixbundle appx appxbundle apk xapk jar deb rpm dmg pkg appimage"),
+                Make(N("Vídeos"), T("Vídeos"), "mp4 mkv avi mov wmv flv webm mpg mpeg m4v 3gp ts m2ts ogv vob"),
             ];
         }
         if (Categories.All(c => c.Name != General))

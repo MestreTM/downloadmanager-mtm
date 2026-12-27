@@ -1,0 +1,101 @@
+{
+  "description": {
+    "message": "Sendet Browser-Downloads an Mestre Download Manager."
+  },
+  "checking": {
+    "message": "Wird geprüft..."
+  },
+  "autoCapture": {
+    "message": "Downloads automatisch übernehmen"
+  },
+  "mediaTitle": {
+    "message": "Videos und Audio auf dieser Seite"
+  },
+  "mediaNone": {
+    "message": "Nichts gefunden. Spielen Sie das Video ab und öffnen Sie dies erneut."
+  },
+  "downloadLinks": {
+    "message": "Links herunterladen"
+  },
+  "openApp": {
+    "message": "MDM öffnen"
+  },
+  "notInstalled": {
+    "message": "Programm auf diesem Computer nicht gefunden"
+  },
+  "captureOff": {
+    "message": "Übernahme in den MDM-Optionen deaktiviert"
+  },
+  "connected": {
+    "message": "Verbunden"
+  },
+  "ready": {
+    "message": "Bereit (MDM öffnet sich bei Bedarf von selbst)"
+  },
+  "video": {
+    "message": "Video"
+  },
+  "audio": {
+    "message": "Audio"
+  },
+  "upTo": {
+    "message": "bis $1"
+  },
+  "download": {
+    "message": "Herunterladen"
+  },
+  "sent": {
+    "message": "Gesendet"
+  },
+  "failed": {
+    "message": "Fehlgeschlagen"
+  },
+  "downloadVideo": {
+    "message": "Video herunterladen"
+  },
+  "hide": {
+    "message": "Ausblenden"
+  },
+  "chooseQuality": {
+    "message": "Qualität auswählen"
+  },
+  "sending": {
+    "message": "Wird gesendet..."
+  },
+  "sentToApp": {
+    "message": "An MDM gesendet"
+  },
+  "sendFailed": {
+    "message": "Senden nicht möglich"
+  },
+  "linkRefused": {
+    "message": "MDM hat diesen Link nicht akzeptiert."
+  },
+  "noContact": {
+    "message": "MDM ist nicht erreichbar. Prüfen Sie, ob das Programm installiert ist."
+  },
+  "noLinks": {
+    "message": "Keine Links gefunden."
+  },
+  "linksRefused": {
+    "message": "MDM hat die Links nicht akzeptiert."
+  },
+  "menuLink": {
+    "message": "Link mit MDM herunterladen"
+  },
+  "menuMedia": {
+    "message": "Mit MDM herunterladen"
+  },
+  "menuSelection": {
+    "message": "Ausgewählte Links mit MDM herunterladen"
+  },
+  "menuPage": {
+    "message": "Alle Links mit MDM herunterladen"
+  },
+  "notAFile": {
+    "message": "Dieser Link führt nicht zu einer Datei."
+  },
+  "pageVideo": {
+    "message": "Dieses Video wird von der Seite zusammengesetzt. Verwenden Sie die Schaltfläche „Video herunterladen“ darüber oder das MDM-Symbol."
+  }
+}

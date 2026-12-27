@@ -1,4 +1,4 @@
-<Window x:Class="Mdm.App.Windows.CompleteWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Style="{StaticResource Dialog}" WindowStartupLocation="CenterScreen" Title="Download concluído" Width="540" SizeToContent="Height" ResizeMode="NoResize">
+<Window x:Class="Mdm.App.Windows.CompleteWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:Mdm.App" Style="{StaticResource Dialog}" WindowStartupLocation="CenterScreen" Title="{l:T 'Download concluído'}" Width="540" SizeToContent="Height" ResizeMode="NoResize">
   <StackPanel>
     <Grid Margin="18,16">
       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -6,16 +6,16 @@
       <StackPanel Grid.Column="1">
         <TextBlock x:Name="NameText" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
         <TextBlock x:Name="InfoText" Style="{StaticResource Hint}" Margin="0,3,0,12"/>
-        <TextBlock Text="O arquivo foi salvo em:" Margin="0,0,0,5"/>
-        <TextBox x:Name="PathBox" IsReadOnly="True" Background="{DynamicResource Soft}" AutomationProperties.Name="Local do arquivo"/>
-        <CheckBox x:Name="DontShow" Content="Não mostrar esta janela de novo" Margin="0,12,0,0"/>
+        <TextBlock Text="{l:T 'O arquivo foi salvo em:'}" Margin="0,0,0,5"/>
+        <TextBox x:Name="PathBox" IsReadOnly="True" Background="{DynamicResource Soft}" AutomationProperties.Name="{l:T 'Local do arquivo'}"/>
+        <CheckBox x:Name="DontShow" Content="{l:T 'Não mostrar esta janela de novo'}" Margin="0,12,0,0"/>
       </StackPanel>
     </Grid>
     <Border Style="{StaticResource Footer}"><StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-      <Button Content="Abrir" IsDefault="True" Style="{StaticResource Primary}" MinWidth="90" Click="OnOpen"/>
-      <Button Content="Abrir com..." Margin="8,0,0,0" Click="OnOpenWith"/>
-      <Button Content="Abrir pasta" Margin="8,0,0,0" Click="OnFolder"/>
-      <Button Content="Fechar" IsCancel="True" Margin="8,0,0,0" Click="OnClose"/>
+      <Button Content="{l:T 'Abrir'}" IsDefault="True" Style="{StaticResource Primary}" MinWidth="90" Click="OnOpen"/>
+      <Button Content="{l:T 'Abrir com...'}" Margin="8,0,0,0" Click="OnOpenWith"/>
+      <Button Content="{l:T 'Abrir pasta'}" Margin="8,0,0,0" Click="OnFolder"/>
+      <Button Content="{l:T 'Fechar'}" IsCancel="True" Margin="8,0,0,0" Click="OnClose"/>
     </StackPanel></Border>
   </StackPanel>
 </Window>

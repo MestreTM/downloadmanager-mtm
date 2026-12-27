@@ -12,7 +12,7 @@ public partial class LoginPromptWindow : Window
         _item = item;
         InitializeComponent();
         var tried = !string.IsNullOrEmpty(item.Username) || App.Manager.Accounts.CredentialFor(new Uri(item.Url).Host) is not null;
-        Info.Text = (tried ? "O usuário ou a senha não foram aceitos. " : "") + $"O site {new Uri(item.Url).Host} exige login para baixar \"{item.FileName}\".";
+        Info.Text = (tried ? T("O usuário ou a senha não foram aceitos.") + " " : "") + F("O site {0} exige login para baixar \"{1}\".", new Uri(item.Url).Host, item.FileName);
         UserBox.Text = item.Username ?? "";
         Loaded += (_, _) => UserBox.Focus();
     }

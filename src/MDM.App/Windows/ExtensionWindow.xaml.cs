@@ -24,11 +24,11 @@ public partial class ExtensionWindow : Window
             {
                 Shell.Open(path, page);
                 Shell.Copy(page);
-                BrowserHint.Text = $"Se a página não abrir sozinha, cole {page} na barra de endereço (já está copiado).";
+                BrowserHint.Text = F("Se a página não abrir sozinha, cole {0} na barra de endereço (já está copiado).", page);
             };
             Browsers.Children.Add(b);
         }
-        if (Browsers.Children.Count == 0) BrowserHint.Text = "Nenhum navegador compatível encontrado. Funciona com Edge, Chrome, Brave, Opera e Vivaldi.";
+        if (Browsers.Children.Count == 0) BrowserHint.Text = T("Nenhum navegador compatível encontrado. Funciona com Edge, Chrome, Brave, Opera e Vivaldi.");
         App.ExtensionSeen += UpdateState;
         Closed += (_, _) => App.ExtensionSeen -= UpdateState;
         UpdateState();
@@ -49,13 +49,13 @@ public partial class ExtensionWindow : Window
         var on = App.ExtensionSeenAt is not null;
         StateBox.SetResourceReference(Border.BackgroundProperty, on ? "GoodBg" : "Strip");
         StateText.SetResourceReference(TextBlock.ForegroundProperty, on ? "Good" : "Muted");
-        StateText.Text = on ? "Extensão conectada. Os downloads do navegador já vêm para o MDM." : "Aguardando a extensão se conectar...";
+        StateText.Text = on ? T("Extensão conectada. Os downloads do navegador já vêm para o MDM.") : T("Aguardando a extensão se conectar...");
     }
 
     private void OnCopy(object sender, RoutedEventArgs e)
     {
         Shell.Copy(PathBox.Text);
-        CopyButton.Content = "Copiado";
+        CopyButton.Content = T("Copiado");
     }
 
     private void OnClose(object sender, RoutedEventArgs e) => Close();

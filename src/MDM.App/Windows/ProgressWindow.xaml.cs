@@ -46,15 +46,15 @@ public partial class ProgressWindow : Window
         Title = (percent > 0 ? $"{percent:0}% " : "") + i.FileName;
         UrlText.Text = i.Url;
         UrlText.ToolTip = i.Url;
-        StatusText.Text = i.Status switch { DownloadStatus.Downloading => "Recebendo dados...", DownloadStatus.Finishing when i.MovePercent is { } m => $"Movendo para {i.Folder} ({m}%)", _ => Labels.Status(i) };
+        StatusText.Text = i.Status switch { DownloadStatus.Downloading => T("Recebendo dados..."), DownloadStatus.Finishing when i.MovePercent is { } m => F("Movendo para {0} ({1}%)", i.Folder, m), _ => Labels.Status(i) };
         StatusText.ToolTip = StatusText.Text;
         StatusText.Foreground = Labels.Brush(i.Status);
-        SizeText.Text = i.TotalBytes >= 0 ? Format.Size(i.TotalBytes) : i.Kind == DownloadKind.Hls && i.PartsTotal > 0 ? $"{i.PartsTotal} partes" : "Não informado";
-        DoneText.Text = Format.Size(i.DownloadedBytes) + (i.Kind == DownloadKind.Hls && i.PartsTotal > 0 ? $"  ({i.PartsDone} de {i.PartsTotal} partes, {percent:0.0}%)" : i.TotalBytes > 0 ? $"  ({percent:0.00}%)" : "");
+        SizeText.Text = i.TotalBytes >= 0 ? Format.Size(i.TotalBytes) : i.Kind == DownloadKind.Hls && i.PartsTotal > 0 ? F("{0} partes", i.PartsTotal) : T("Não informado");
+        DoneText.Text = Format.Size(i.DownloadedBytes) + (i.Kind == DownloadKind.Hls && i.PartsTotal > 0 ? "  (" + F("{0} de {1} partes, {2:0.0}%", i.PartsDone, i.PartsTotal, percent) + ")" : i.TotalBytes > 0 ? $"  ({percent:0.00}%)" : "");
         SpeedText.Text = i.IsActive ? Format.Speed(i.Speed) : "";
         EtaText.Text = Format.Time(i.Eta);
-        ResumeText.Text = i.Status == DownloadStatus.Connecting && i.TotalBytes < 0 ? "Verificando..." : i.Resumable ? "Sim" : "Não";
-        PauseButton.Content = i.IsActive ? "Pausar" : i.Status == DownloadStatus.Error ? "Tentar de novo" : "Continuar";
+        ResumeText.Text = i.Status == DownloadStatus.Connecting && i.TotalBytes < 0 ? T("Verificando...") : i.Resumable ? T("Sim") : T("Não");
+        PauseButton.Content = i.IsActive ? T("Pausar") : i.Status == DownloadStatus.Error ? T("Tentar de novo") : T("Continuar");
         // Mover um arquivo grande para outro disco demora e pode ser interrompido; as outras finalizações são instantâneas.
         PauseButton.IsEnabled = i.MovePercent is not null || i.Status is not (DownloadStatus.Finishing or DownloadStatus.Completed);
         Bar.Update(i);
@@ -66,7 +66,7 @@ public partial class ProgressWindow : Window
         for (var n = 0; n < segments.Count; n++)
         {
             _rows[n].Done = Format.Size(segments[n].Position - segments[n].Start);
-            _rows[n].Info = segments[n].Done ? "Concluído" : i.IsActive ? segments[n].State is { Length: > 0 } s ? s : "Aguardando" : "Parado";
+            _rows[n].Info = segments[n].Done ? T("Concluído") : i.IsActive ? segments[n].State is { Length: > 0 } s ? s : T("Aguardando") : T("Parado");
         }
     }
 
@@ -86,7 +86,7 @@ public partial class ProgressWindow : Window
     {
         var show = Parts.Visibility != Visibility.Visible;
         Parts.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        DetailsButton.Content = show ? "Ocultar detalhes" : "Mostrar detalhes";
+        DetailsButton.Content = show ? T("Ocultar detalhes") : T("Mostrar detalhes");
         Update();
     }
 

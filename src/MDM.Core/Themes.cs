@@ -45,18 +45,18 @@ public static class Themes
 
     public static readonly Theme[] All =
     [
-        new("claro", "Claro", false, 0xF4F6F9, 0xFFFFFF, 0xD5DAE1, 0x1F2733, 0x5C6675, 0x1766C9),
-        new("escuro", "Escuro", true, 0x1B1D21, 0x23262B, 0x3A3E46, 0xE6E8EB, 0xA0A7B2, 0x5AA2F5),
-        new("preto", "Preto", true, 0x000000, 0x0D0D0F, 0x2E2E33, 0xEDEDED, 0x9E9EA4, 0x4DA3FF),
-        new("meia-noite", "Meia-noite", true, 0x0E1524, 0x151E31, 0x2C3955, 0xE3EAF6, 0x98A6C0, 0x6C9CFF),
-        new("ametista", "Ametista", true, 0x1C1726, 0x251E33, 0x403555, 0xECE6F7, 0xAC9FC4, 0xB48CFF),
-        new("areia", "Areia", false, 0xF3ECDF, 0xFBF7EE, 0xDDD2BE, 0x3B3226, 0x6E624F, 0x9A5B13),
-        new("menta", "Menta", false, 0xEAF3EE, 0xFAFDFB, 0xC9DBD1, 0x1D2E26, 0x4F655A, 0x14745A),
+        new("claro", N("Claro"), false, 0xF4F6F9, 0xFFFFFF, 0xD5DAE1, 0x1F2733, 0x5C6675, 0x1766C9),
+        new("escuro", N("Escuro"), true, 0x1B1D21, 0x23262B, 0x3A3E46, 0xE6E8EB, 0xA0A7B2, 0x5AA2F5),
+        new("preto", N("Preto"), true, 0x000000, 0x0D0D0F, 0x2E2E33, 0xEDEDED, 0x9E9EA4, 0x4DA3FF),
+        new("meia-noite", N("Meia-noite"), true, 0x0E1524, 0x151E31, 0x2C3955, 0xE3EAF6, 0x98A6C0, 0x6C9CFF),
+        new("ametista", N("Ametista"), true, 0x1C1726, 0x251E33, 0x403555, 0xECE6F7, 0xAC9FC4, 0xB48CFF),
+        new("areia", N("Areia"), false, 0xF3ECDF, 0xFBF7EE, 0xDDD2BE, 0x3B3226, 0x6E624F, 0x9A5B13),
+        new("menta", N("Menta"), false, 0xEAF3EE, 0xFAFDFB, 0xC9DBD1, 0x1D2E26, 0x4F655A, 0x14745A),
     ];
 
     public static readonly (string Name, uint Color)[] Accents =
     [
-        ("Azul", 0x1766C9), ("Verde-água", 0x0B7A75), ("Verde", 0x1B7F3B), ("Laranja", 0xC26A00), ("Vermelho", 0xC0352B), ("Rosa", 0xC2387F), ("Roxo", 0x6B4FBB), ("Grafite", 0x55606F),
+        (N("Azul"), 0x1766C9), (N("Verde-água"), 0x0B7A75), (N("Verde"), 0x1B7F3B), (N("Laranja"), 0xC26A00), (N("Vermelho"), 0xC0352B), (N("Rosa"), 0xC2387F), (N("Roxo"), 0x6B4FBB), (N("Grafite"), 0x55606F),
     ];
 
     public static Theme Find(string? key, bool windowsDark) => All.FirstOrDefault(t => t.Key == key) ?? All[key == Auto && windowsDark ? 1 : 0];

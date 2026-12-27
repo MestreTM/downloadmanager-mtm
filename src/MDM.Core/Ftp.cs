@@ -44,10 +44,10 @@ internal sealed class FtpDownloader(DownloadItem item, DownloadManager manager)
 
     private static void Translate(WebException ex, DownloadItem item)
     {
-        if (ex.Response is not FtpWebResponse r) throw new IOException("Falha na conexão FTP: " + ex.Message, ex);
+        if (ex.Response is not FtpWebResponse r) throw new IOException(F("Falha na conexão FTP: {0}", ex.Message), ex);
         if (r.StatusCode is FtpStatusCode.NotLoggedIn or FtpStatusCode.NeedLoginAccount) throw new AuthRequiredException(new Uri(item.Url).Host);
         if (r.StatusCode == FtpStatusCode.ActionNotTakenFileUnavailable && r.StatusDescription?.Contains("SIZE", StringComparison.OrdinalIgnoreCase) != true)
-            throw new DownloadException("Arquivo não encontrado no servidor FTP");
+            throw new DownloadException(T("Arquivo não encontrado no servidor FTP"));
     }
 
     public async Task RunAsync(CancellationToken ct)
@@ -60,8 +60,8 @@ internal sealed class FtpDownloader(DownloadItem item, DownloadManager manager)
             catch (Exception ex) when (ex is IOException or WebException && !ct.IsCancellationRequested)
             {
                 failures = item.DownloadedBytes > before ? 1 : failures + 1;
-                if (failures > retries) throw new DownloadException("Falha na conexão FTP: " + ex.Message, ex);
-                lock (item.SegLock) if (item.LiveSegments.Count > 0) item.LiveSegments[0].State = "Reconectando...";
+                if (failures > retries) throw new DownloadException(F("Falha na conexão FTP: {0}", ex.Message), ex);
+                lock (item.SegLock) if (item.LiveSegments.Count > 0) item.LiveSegments[0].State = T("Reconectando...");
                 await Task.Delay(HttpSession.Backoff(failures, ex), ct).ConfigureAwait(false);
             }
         }
@@ -86,7 +86,7 @@ internal sealed class FtpDownloader(DownloadItem item, DownloadManager manager)
             using var abort = ct.Register(request.Abort);
             try
             {
-                seg.State = "Conectando...";
+                seg.State = T("Conectando...");
                 using var response = (FtpWebResponse)await request.GetResponseAsync().ConfigureAwait(false);
                 await using var stream = response.GetResponseStream();
                 FileStream file;
@@ -101,7 +101,7 @@ internal sealed class FtpDownloader(DownloadItem item, DownloadManager manager)
                 item.Status = DownloadStatus.Downloading;
                 item.Meter.Reset();
                 manager.NotifyChanged(item);
-                seg.State = "Recebendo dados...";
+                seg.State = T("Recebendo dados...");
                 var buffer = new byte[128 * 1024];
                 while (true)
                 {
@@ -118,7 +118,7 @@ internal sealed class FtpDownloader(DownloadItem item, DownloadManager manager)
             }
             catch (Exception) when (ct.IsCancellationRequested) { throw new OperationCanceledException(ct); }
             catch (WebException ex) { Translate(ex, item); throw; }
-            if (size > 0 && !seg.Done) throw new IOException("a conexão foi encerrada antes do fim");
+            if (size > 0 && !seg.Done) throw new IOException(T("a conexão foi encerrada antes do fim"));
         }
         lock (item.SegLock) seg.End = seg.Position;
         item.TotalBytes = seg.Position;
