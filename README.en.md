@@ -18,6 +18,7 @@ The installer has no paid digital signature, so Windows may show "Windows protec
 - Up to 32 connections per file with dynamic splitting; resumes even after closing the program or a dropped connection.
 - Takes over browser downloads using your session (cookies), adds a button over videos with the qualities of each one, and can download all links on a page.
 - HTTP, HTTPS, FTP/FTPS and HLS video (`.m3u8`), with a choice of quality.
+- Drag completed downloads to a folder or a program.
 - Accounts: user name and password (HTTP/FTP) or sign-in on the site's own page.
 - Themes, optional temporary folder, queues, scheduler, speed limit, categories, proxy, batch downloads.
 - Automatic updates, using only this repository's Releases.

@@ -20,6 +20,7 @@ O instalador não tem assinatura digital paga, então o Windows pode mostrar "O 
 - Até 32 conexões por arquivo, com divisão dinâmica; pausa e retoma mesmo depois de fechar o programa ou de uma queda.
 - Pega downloads do navegador com a sua sessão (cookies), botão sobre vídeos com as qualidades de cada um, "baixar todos os links".
 - HTTP, HTTPS, FTP/FTPS e vídeo HLS (`.m3u8`), com escolha de qualidade.
+- Arraste os downloads concluídos para uma pasta ou um programa.
 - Contas: usuário e senha (HTTP/FTP) ou login na própria página do site.
 - Temas (claro, escuro, automático e outros cinco) com cor de destaque à escolha.
 - Pasta temporária opcional para os downloads incompletos, que pode ficar em outro disco.

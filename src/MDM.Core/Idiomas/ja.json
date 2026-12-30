@@ -558,5 +558,7 @@
   "O GitHub respondeu em um formato inesperado.": "GitHub の応答が予期しない形式でした。",
   "Não foi possível gravar o instalador. Verifique o espaço em disco.": "インストーラーを保存できませんでした。ディスクの空き容量を確認してください。",
   "O MDM está sendo atualizado. Tente de novo em instantes.": "MDM を更新しています。しばらくしてからもう一度お試しください。",
-  "O MDM não respondeu": "MDM が応答しませんでした"
+  "O MDM não respondeu": "MDM が応答しませんでした",
+  "Arraste para uma pasta ou programa": "フォルダーまたはプログラムにドラッグ",
+  "Arraste o ícone para copiar o arquivo para uma pasta ou abri-lo em um programa. Com Shift, ele é movido.": "アイコンをドラッグすると、ファイルをフォルダーにコピーしたり、プログラムで開いたりできます。Shift キーを押すと移動します。"
 }

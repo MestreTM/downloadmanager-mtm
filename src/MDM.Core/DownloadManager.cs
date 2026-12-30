@@ -126,6 +126,14 @@ public sealed partial class DownloadManager : IDisposable
         Changed?.Invoke(item);
     }
 
+    /// <summary>O arquivo pronto mudou de lugar ou de nome fora do programa.</summary>
+    public void Relocate(DownloadItem item, string path)
+    {
+        item.Folder = Path.GetDirectoryName(path)!;
+        item.FileName = Path.GetFileName(path);
+        NotifyChanged(item);
+    }
+
     public static bool IsSupportedUrl(string? url) => Uri.TryCreate(url?.Trim(), UriKind.Absolute, out var u) && u.Scheme is "http" or "https" or "ftp" or "ftps" && u.Host.Length > 0;
 
     public static DownloadKind KindOf(string url)

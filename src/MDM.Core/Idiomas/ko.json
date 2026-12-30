@@ -558,5 +558,7 @@
   "O GitHub respondeu em um formato inesperado.": "GitHub에서 예상하지 못한 형식으로 응답했습니다.",
   "Não foi possível gravar o instalador. Verifique o espaço em disco.": "설치 프로그램을 저장할 수 없습니다. 디스크 공간을 확인하세요.",
   "O MDM está sendo atualizado. Tente de novo em instantes.": "MDM을 업데이트하는 중입니다. 잠시 후 다시 시도하세요.",
-  "O MDM não respondeu": "MDM이 응답하지 않습니다"
+  "O MDM não respondeu": "MDM이 응답하지 않습니다",
+  "Arraste para uma pasta ou programa": "폴더나 프로그램으로 끌기",
+  "Arraste o ícone para copiar o arquivo para uma pasta ou abri-lo em um programa. Com Shift, ele é movido.": "아이콘을 끌어 파일을 폴더에 복사하거나 프로그램에서 열 수 있습니다. Shift 키를 누르면 이동합니다."
 }

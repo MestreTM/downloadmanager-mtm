@@ -2,12 +2,15 @@
   <StackPanel>
     <Grid Margin="18,16">
       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
-      <Image x:Name="FileIcon" Width="40" Height="40" Margin="0,2,14,0" VerticalAlignment="Top"/>
+      <Border x:Name="DragHandle" Background="Transparent" Padding="4" Margin="-4,-2,10,0" VerticalAlignment="Top" Cursor="Hand" ToolTip="{l:T 'Arraste para uma pasta ou programa'}">
+        <Image x:Name="FileIcon" Width="40" Height="40"/>
+      </Border>
       <StackPanel Grid.Column="1">
         <TextBlock x:Name="NameText" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
         <TextBlock x:Name="InfoText" Style="{StaticResource Hint}" Margin="0,3,0,12"/>
         <TextBlock Text="{l:T 'O arquivo foi salvo em:'}" Margin="0,0,0,5"/>
         <TextBox x:Name="PathBox" IsReadOnly="True" Background="{DynamicResource Soft}" AutomationProperties.Name="{l:T 'Local do arquivo'}"/>
+        <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" TextWrapping="Wrap" Text="{l:T 'Arraste o ícone para copiar o arquivo para uma pasta ou abri-lo em um programa. Com Shift, ele é movido.'}"/>
         <CheckBox x:Name="DontShow" Content="{l:T 'Não mostrar esta janela de novo'}" Margin="0,12,0,0"/>
       </StackPanel>
     </Grid>

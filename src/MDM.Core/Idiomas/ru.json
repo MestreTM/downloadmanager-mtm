@@ -558,5 +558,7 @@
   "O GitHub respondeu em um formato inesperado.": "GitHub прислал ответ в неожиданном формате.",
   "Não foi possível gravar o instalador. Verifique o espaço em disco.": "Не удалось сохранить установщик. Проверьте свободное место на диске.",
   "O MDM está sendo atualizado. Tente de novo em instantes.": "MDM обновляется. Повторите попытку чуть позже.",
-  "O MDM não respondeu": "MDM не ответил"
+  "O MDM não respondeu": "MDM не ответил",
+  "Arraste para uma pasta ou programa": "Перетащите в папку или программу",
+  "Arraste o ícone para copiar o arquivo para uma pasta ou abri-lo em um programa. Com Shift, ele é movido.": "Перетащите значок, чтобы скопировать файл в папку или открыть его в программе. С клавишей Shift файл перемещается."
 }

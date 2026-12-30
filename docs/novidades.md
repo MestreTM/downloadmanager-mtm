@@ -1,9 +1,8 @@
 ## Novidades
 
-- O MDM agora fala 10 idiomas: português, inglês, espanhol, francês, alemão, italiano, russo, chinês simplificado, japonês e coreano.
-- O idioma é escolhido sozinho, pelo idioma do Windows. Para trocar, use **Opções > Geral > Idioma**.
-- A extensão acompanha o idioma do navegador. Feche e abra o navegador para ela se atualizar.
-- O código agora tem licença: GNU GPL v3.
+- Arraste downloads concluídos da lista para uma pasta ou um programa. Dá para arrastar vários de uma vez.
+- Na janela "Download concluído", arraste o ícone do arquivo.
+- O arquivo é copiado. Segure **Shift** para mover: se a pasta for no mesmo disco, o MDM acompanha o arquivo no novo lugar.
 
 ## Como instalar
 
@@ -11,10 +10,9 @@ Baixe o `MDM-Setup` abaixo e execute. Se o Windows mostrar "O Windows protegeu o
 
 ## What's new
 
-- MDM now speaks 10 languages: Portuguese, English, Spanish, French, German, Italian, Russian, Simplified Chinese, Japanese and Korean.
-- The language is chosen automatically from your Windows language. To change it, go to **Options > General > Language**.
-- The extension follows the browser's language. Close and reopen the browser to update it.
-- The source code is now licensed under the GNU GPL v3.
+- Drag completed downloads from the list to a folder or a program. You can drag several at once.
+- In the "Download complete" window, drag the file icon.
+- The file is copied. Hold **Shift** to move it: if the folder is on the same disk, MDM keeps track of the file in its new place.
 
 ## How to install
 

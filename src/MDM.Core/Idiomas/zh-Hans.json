@@ -558,5 +558,7 @@
   "O GitHub respondeu em um formato inesperado.": "GitHub 返回了意外的格式。",
   "Não foi possível gravar o instalador. Verifique o espaço em disco.": "无法保存安装程序。请检查磁盘空间。",
   "O MDM está sendo atualizado. Tente de novo em instantes.": "MDM 正在更新，请稍后重试。",
-  "O MDM não respondeu": "MDM 没有响应"
+  "O MDM não respondeu": "MDM 没有响应",
+  "Arraste para uma pasta ou programa": "拖到文件夹或程序",
+  "Arraste o ícone para copiar o arquivo para uma pasta ou abri-lo em um programa. Com Shift, ele é movido.": "拖动图标可将文件复制到文件夹或在程序中打开。按住 Shift 则移动文件。"
 }

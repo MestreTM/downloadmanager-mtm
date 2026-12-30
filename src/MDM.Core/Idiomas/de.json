@@ -558,5 +558,7 @@
   "O GitHub respondeu em um formato inesperado.": "GitHub hat in einem unerwarteten Format geantwortet.",
   "Não foi possível gravar o instalador. Verifique o espaço em disco.": "Das Installationsprogramm konnte nicht gespeichert werden. Prüfen Sie den Speicherplatz.",
   "O MDM está sendo atualizado. Tente de novo em instantes.": "MDM wird gerade aktualisiert. Versuchen Sie es gleich noch einmal.",
-  "O MDM não respondeu": "MDM hat nicht geantwortet"
+  "O MDM não respondeu": "MDM hat nicht geantwortet",
+  "Arraste para uma pasta ou programa": "In einen Ordner oder ein Programm ziehen",
+  "Arraste o ícone para copiar o arquivo para uma pasta ou abri-lo em um programa. Com Shift, ele é movido.": "Ziehen Sie das Symbol, um die Datei in einen Ordner zu kopieren oder in einem Programm zu öffnen. Mit der Umschalttaste wird sie verschoben."
 }

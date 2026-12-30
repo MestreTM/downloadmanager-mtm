@@ -12,16 +12,21 @@ public partial class CompleteWindow : Window
         _item = item;
         InitializeComponent();
         FileIcon.Source = FileIcons.Get(item.FileName, true);
-        NameText.Text = item.FileName;
         InfoText.Text = Format.Size(item.TotalBytes) + (Uri.TryCreate(item.Url, UriKind.Absolute, out var u) ? $"  •  {u.Host}" : "");
-        PathBox.Text = item.FullPath;
+        ShowPath();
+        FileDrag.Attach(DragHandle, item);
+        App.Manager.Changed += OnChanged;
         Closed += (_, _) =>
         {
+            App.Manager.Changed -= OnChanged;
             if (DontShow.IsChecked != true) return;
             App.Manager.Settings.ShowCompleteDialog = false;
             App.Manager.SaveSettings();
         };
     }
+
+    private void ShowPath() { NameText.Text = _item.FileName; PathBox.Text = _item.FullPath; }
+    private void OnChanged(DownloadItem item) { if (item == _item) Dispatcher.BeginInvoke(ShowPath); }
 
     private void OnOpen(object sender, RoutedEventArgs e) { Close(); Shell.OpenFile(_item); }
     private void OnOpenWith(object sender, RoutedEventArgs e) { Close(); Shell.OpenWith(_item); }

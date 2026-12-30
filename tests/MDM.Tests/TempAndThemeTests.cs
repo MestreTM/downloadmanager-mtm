@@ -45,6 +45,32 @@ public sealed class TempFolderTests : IClassFixture<TestServer>, IAsyncLifetime
         Assert.DoesNotContain(Directory.GetFileSystemEntries(_dir), f => f.Contains(".mdm"));
     }
 
+    [Fact]
+    public async Task AcompanhaOArquivoMovidoPorOutroPrograma()
+    {
+        var i = New("/file/a.bin", "a.bin");
+        await Run(i);
+        using var file = FileTracker.Open(i.FullPath)!;
+        Assert.Equal(i.FullPath, file.CurrentPath(), true);
+        using (File.Open(i.FullPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { } // continua livre para os outros
+
+        var target = Path.Combine(Directory.CreateDirectory(Path.Combine(_dir, "nova pasta ç")).FullName, "a (2).bin");
+        File.Move(i.FullPath, target);
+        Assert.Equal(target, file.CurrentPath(), true);
+
+        var notified = false;
+        _m.Changed += c => notified |= c == i;
+        _m.Relocate(i, file.CurrentPath()!);
+        Assert.True(notified);
+        Assert.Equal(target, i.FullPath, true);
+        _m.SaveState();
+        Assert.Contains(JsonStore.Load<List<DownloadItem>>(AppPaths.Downloads), d => d.Id == i.Id && d.FileName == "a (2).bin");
+
+        File.Delete(target);
+        Assert.Null(file.CurrentPath());
+        Assert.Null(FileTracker.Open(target));
+    }
+
     [Theory, InlineData(true), InlineData(false)]
     public async Task BaixaNaTemporariaEMoveNoFim(bool otherDisk)
     {

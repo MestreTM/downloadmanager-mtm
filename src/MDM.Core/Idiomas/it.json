@@ -558,5 +558,7 @@
   "O GitHub respondeu em um formato inesperado.": "GitHub ha risposto in un formato imprevisto.",
   "Não foi possível gravar o instalador. Verifique o espaço em disco.": "Impossibile salvare il programma di installazione. Controlla lo spazio su disco.",
   "O MDM está sendo atualizado. Tente de novo em instantes.": "MDM è in fase di aggiornamento. Riprova tra poco.",
-  "O MDM não respondeu": "MDM non ha risposto"
+  "O MDM não respondeu": "MDM non ha risposto",
+  "Arraste para uma pasta ou programa": "Trascina in una cartella o in un programma",
+  "Arraste o ícone para copiar o arquivo para uma pasta ou abri-lo em um programa. Com Shift, ele é movido.": "Trascina l’icona per copiare il file in una cartella o aprirlo in un programma. Con Maiusc viene spostato."
 }

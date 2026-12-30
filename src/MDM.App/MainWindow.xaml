@@ -106,7 +106,7 @@
           </Grid>
         </Grid>
         <Grid>
-          <ListView x:Name="List" BorderThickness="0,1,0,0" SelectionMode="Extended" MouseDoubleClick="OnDoubleClick" KeyDown="OnListKey" SelectionChanged="OnSelectionChanged"
+          <ListView x:Name="List" BorderThickness="0,1,0,0" SelectionMode="Extended" PreviewMouseLeftButtonDown="OnRowDown" PreviewMouseMove="OnRowMove" PreviewMouseLeftButtonUp="OnRowUp" MouseDoubleClick="OnDoubleClick" KeyDown="OnListKey" SelectionChanged="OnSelectionChanged"
                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" GridViewColumnHeader.Click="OnSort">
             <ListView.ContextMenu>
               <ContextMenu x:Name="RowMenu" Opened="OnRowMenu">

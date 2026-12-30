@@ -27,6 +27,7 @@ public partial class MainWindow : Window
     private string _sort = "Date";
     private bool _descending = true;
     private string? _lastClip;
+    private (ListViewItem Row, Point Start, bool KeepsSelection)? _press;
 
     private static DownloadManager M => App.Manager;
 
@@ -102,6 +103,7 @@ public partial class MainWindow : Window
         _view.Filter = o => o is DownloadRow r && _filter.Match(r.Item) && MatchesSearch(r);
         ((ListCollectionView)_view).CustomSort = Comparer<object>.Create(CompareRows);
         List.ItemsSource = _view;
+        List.AddHandler(Mouse.MouseDownEvent, new MouseButtonEventHandler(OnRowPressed), true);
         foreach (var i in M.Items) AddRow(i);
 
         M.Added += i => Dispatcher.BeginInvoke(() => { AddRow(i); UpdateCounts(); });
@@ -458,6 +460,49 @@ public partial class MainWindow : Window
     }
 
     // ---------- Arrastar, área de transferência e janela ----------
+
+    private void OnRowDown(object sender, MouseButtonEventArgs e)
+    {
+        _press = null;
+        if (e.ClickCount != 1 || Keyboard.Modifiers != ModifierKeys.None) return;
+        if (ItemsControl.ContainerFromElement(List, (DependencyObject)e.OriginalSource) is not ListViewItem { Content: DownloadRow { Item.Status: DownloadStatus.Completed } } row) return;
+        // Clicar em um dos vários selecionados só desfaz a seleção ao soltar o botão, para dar para arrastar todos.
+        var keep = row.IsSelected && List.SelectedItems.Count > 1;
+        _press = (row, e.GetPosition(List), keep);
+        if (!keep) return;
+        row.CaptureMouse();
+        e.Handled = true;
+    }
+
+    /// <summary>Com o mouse preso à linha, a lista não estende a seleção enquanto o arquivo é arrastado.</summary>
+    private void OnRowPressed(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton == MouseButton.Left) _press?.Row.CaptureMouse();
+    }
+
+    private void OnRowMove(object sender, MouseEventArgs e)
+    {
+        if (_press is not { } press) return;
+        if (e.LeftButton != MouseButtonState.Pressed) { EndPress(); return; }
+        if (!FileDrag.Passed(press.Start, e.GetPosition(List))) return;
+        _press = null;
+        FileDrag.Run(this, Selected.Where(i => i.Status == DownloadStatus.Completed).ToList());
+    }
+
+    private void OnRowUp(object sender, MouseButtonEventArgs e)
+    {
+        if (_press is not { } press) return;
+        EndPress();
+        if (!press.KeepsSelection) return;
+        press.Row.RaiseEvent(new MouseButtonEventArgs(e.MouseDevice, e.Timestamp, MouseButton.Left) { RoutedEvent = MouseLeftButtonDownEvent });
+        List.ReleaseMouseCapture();
+    }
+
+    private void EndPress()
+    {
+        _press?.Row.ReleaseMouseCapture();
+        _press = null;
+    }
 
     private static string? DroppedText(IDataObject data) => data.GetDataPresent(DataFormats.UnicodeText) ? data.GetData(DataFormats.UnicodeText) as string : null;
 
